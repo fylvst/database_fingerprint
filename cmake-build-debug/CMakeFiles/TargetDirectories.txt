@@ -1,0 +1,5 @@
+/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles/orrc.dir
+/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles/database_fingerprint.dir
+/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles/benchmark.dir
+/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles/edit_cache.dir
+/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles/rebuild_cache.dir

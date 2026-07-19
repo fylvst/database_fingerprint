@@ -1,0 +1,16 @@
+# experiment=e7_overhead.csv  generated=benchmark.cpp  repeats=5
+phase,N,component,time_ms,pct_of_total
+insert,10000,db_copy,1.90054,0.590958
+insert,10000,seed_gen,245.602,76.3679
+insert,10000,prng,61.2225,19.0366
+insert,10000,selection,3.51616,1.09332
+insert,10000,bit_io,5.42443,1.68668
+insert,10000,fp_lookup,3.93794,1.22447
+insert,10000,bit_ops,0,0
+extract,10000,pk_index,0.994033,0.303089
+extract,10000,pk_lookup,0.43521,0.132699
+extract,10000,seed_gen,253.014,77.1459
+extract,10000,prng,63.9234,19.4908
+extract,10000,selection,3.62033,1.10387
+extract,10000,bit_io,5.9794,1.82317
+extract,10000,majority_vote,0.00185,0.00056408

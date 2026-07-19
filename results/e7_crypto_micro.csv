@@ -1,0 +1,6 @@
+# experiment=e7_crypto_micro.csv  generated=benchmark.cpp  repeats=5
+primitive,calls,total_ms,ns_per_call
+hmac_md5,100000,109.891,1098.91
+hmac_sha256,100000,90.987,909.87
+prng_u123,100000,27.0858,270.858
+make_seed,100000,120.012,1200.12

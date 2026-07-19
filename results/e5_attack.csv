@@ -1,0 +1,14 @@
+# experiment=e5_attack.csv  generated=benchmark.cpp  repeats=3
+attack_type,ratio,keep_frac,extract_ms,bit_matches,accused_sp,correct,false_accusation
+bitflip,0,1,231.767,128,0,1,0
+bitflip,0.05,1,235.779,128,0,1,0
+bitflip,0.1,1,233.063,128,0,1,0
+bitflip,0.2,1,239.915,128,0,1,0
+bitflip,0.3,1,234.854,128,0,1,0
+bitflip,0.5,1,233.555,75,5,0,1
+subset,0,1,233.776,128,0,1,0
+subset,0.1,0.9,218.96,128,0,1,0
+subset,0.3,0.7,176.589,128,0,1,0
+subset,0.5,0.5,123.011,128,0,1,0
+subset,0.7,0.3,82.0067,128,0,1,0
+subset,0.9,0.1,26.6001,128,0,1,0

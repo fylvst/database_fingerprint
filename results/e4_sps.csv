@@ -1,0 +1,7 @@
+# experiment=e4_sps.csv  generated=benchmark.cpp  repeats=3
+C,threshold_D,extract_ms,identify_ms,correct_identify
+5,70,232.529,0.000291,1
+10,72,234.262,0.000416,1
+50,77,232.405,0.000375,1
+100,78,233.385,0.000583,1
+500,81,234.544,0.00125,1

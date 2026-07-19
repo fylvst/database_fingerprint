@@ -1,0 +1,5 @@
+# experiment=e6_dataset.csv  generated=benchmark.cpp  repeats=3
+dataset,N,T,insert_ms,extract_ms,peak_rss_mb,bit_matches,correct
+gift_cards,2972,5,86.0172,84.2383,5264,128,1
+grocery,50000,5,1545.96,1557,14640,128,1
+automotive,50000,5,1555.02,1531.46,14688,128,1

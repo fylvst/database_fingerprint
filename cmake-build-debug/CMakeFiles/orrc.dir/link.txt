@@ -1,0 +1,2 @@
+/usr/bin/ar qc liborrc.a CMakeFiles/orrc.dir/third_party/orrc/src/scalar.cpp.o CMakeFiles/orrc.dir/third_party/orrc/src/point.cpp.o CMakeFiles/orrc.dir/third_party/orrc/src/crypto.cpp.o CMakeFiles/orrc.dir/third_party/orrc/src/commitscheme.cpp.o
+/usr/bin/ranlib liborrc.a
