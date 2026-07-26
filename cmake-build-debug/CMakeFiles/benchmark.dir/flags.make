@@ -4,9 +4,9 @@
 # compile CXX with /usr/bin/c++
 CXX_DEFINES = 
 
-CXX_INCLUDES = -I/Users/fuyu/code/bs/database_fingerprint/src/crypto -I/Users/fuyu/code/bs/database_fingerprint/src/fingerprint -I/Users/fuyu/code/bs/database_fingerprint/src/privacy -I/Users/fuyu/code/bs/database_fingerprint/tests -I/opt/homebrew/opt/openssl@3/include -I/Users/fuyu/code/bs/database_fingerprint/third_party/orrc/include -I/Users/fuyu/code/bs/database_fingerprint -I/Users/fuyu/code/bs/database_fingerprint/bench -I/opt/homebrew/include
+CXX_INCLUDES = -I/Users/fuyu/code/bs/database_fingerprint/src/crypto -I/Users/fuyu/code/bs/database_fingerprint/src/fingerprint -I/Users/fuyu/code/bs/database_fingerprint/src/privacy -I/Users/fuyu/code/bs/database_fingerprint/src/clf -I/Users/fuyu/code/bs/database_fingerprint/tests -I/opt/homebrew/opt/openssl@3/include -I/Users/fuyu/code/bs/database_fingerprint/third_party/orrc/include -I/Users/fuyu/code/bs/database_fingerprint -I/Users/fuyu/code/bs/database_fingerprint/bench -I/opt/homebrew/include
 
-CXX_FLAGSarm64 = -std=gnu++17 -arch arm64
+CXX_FLAGSarm64 = -g -std=gnu++17 -arch arm64 -fcolor-diagnostics
 
-CXX_FLAGS = -std=gnu++17 -arch arm64
+CXX_FLAGS = -g -std=gnu++17 -arch arm64 -fcolor-diagnostics
 

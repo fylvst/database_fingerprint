@@ -49,6 +49,7 @@ message(STATUS "  include: ${SODIUM_INCLUDE_DIRS}")
 include_directories(src/crypto)
 include_directories(src/fingerprint)
 include_directories(src/privacy)
+include_directories(src/clf)  # M1: CLF headers
 include_directories(tests)
 include_directories(${OPENSSL_INCLUDE_DIR})  # 添加OpenSSL头文件路径
 include_directories(third_party/orrc/include)  # M0: ORRC headers
@@ -93,6 +94,13 @@ add_executable(database_fingerprint
         src/privacy/LaplaceNoise.h
         src/privacy/PrivacyBudgetManager.cpp
         src/privacy/PrivacyBudgetManager.h
+        src/clf/params.cpp     # M1: CLF parameter derivation
+        src/clf/params.h
+        src/clf/setup.cpp      # M2: CLF.Setup
+        src/clf/setup.h
+        src/clf/commit_entry.cpp # M3: CLF.CommitEntry
+        src/clf/commit_entry.h
+        src/clf/types.h
         tests/test_crypto.cpp
         tests/test_extractor.cpp
         tests/test_framework.h
@@ -100,6 +108,9 @@ add_executable(database_fingerprint
         tests/test_inserter.cpp
         tests/test_integration.cpp
         tests/test_orrc_smoke.cpp
+        tests/test_clf_params.cpp   # M1: CLF parameter tests
+        tests/test_clf_setup.cpp    # M2: CLF.Setup tests
+        tests/test_clf_commit_entry.cpp # M3: CLF.CommitEntry tests
         tests/test_privacy_budget.cpp
         tests/test_runner.cpp
         tests/test_types.cpp

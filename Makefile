@@ -27,6 +27,7 @@ SODIUM_PREFIX ?= /opt/homebrew/opt/libsodium
 CXXFLAGS := $(STD) $(WARNINGS) $(OPTIM) \
             -I$(OPENSSL_PREFIX)/include \
             -Ithird_party/orrc/include \
+            -Isrc/clf \
             -I$(SODIUM_PREFIX)/include
 
 LDFLAGS  := -L$(OPENSSL_PREFIX)/lib \
@@ -56,7 +57,10 @@ LIB_SRCS := \
     $(SRC_DIR)/fingerprint/fingerprint_inserter.cpp   \
     $(SRC_DIR)/fingerprint/fingerprint_extractor.cpp  \
     $(SRC_DIR)/privacy/LaplaceNoise.cpp              \
-    $(SRC_DIR)/privacy/PrivacyBudgetManager.cpp
+    $(SRC_DIR)/privacy/PrivacyBudgetManager.cpp       \
+    $(SRC_DIR)/clf/params.cpp                        \
+    $(SRC_DIR)/clf/setup.cpp                         \
+    $(SRC_DIR)/clf/commit_entry.cpp                  # M3: CLF.CommitEntry
 
 # Test sources
 TEST_SRCS := \
@@ -68,7 +72,10 @@ TEST_SRCS := \
     $(TEST_DIR)/test_extractor.cpp       \
     $(TEST_DIR)/test_integration.cpp     \
     $(TEST_DIR)/test_privacy_budget.cpp  \
-    $(TEST_DIR)/test_orrc_smoke.cpp
+    $(TEST_DIR)/test_orrc_smoke.cpp      \
+    $(TEST_DIR)/test_clf_params.cpp      \
+    $(TEST_DIR)/test_clf_setup.cpp       \
+    $(TEST_DIR)/test_clf_commit_entry.cpp
 
 # ============================================================================
 # Build directories and object files

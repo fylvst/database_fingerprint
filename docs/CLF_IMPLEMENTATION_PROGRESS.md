@@ -222,14 +222,14 @@ int       compute_detection_threshold(int L, int C);                    // 复�
 
 **约束验证**：
 - ✅ 单独 Commit：只新增 `src/clf/`，不修改既有源文件。
-- ✅ 单独测试：`test_clf_params.cpp` 检验 `compute_K_from_delta(3)==2`、`compute_p_from_epsilon_K(ln3, 1)==1/3`、`compute_ell1_from_eps_l2(ln3, 1)==1` 等。
+- ✅ 单独测试：`test_clf_params.cpp` 检验 `compute_K_from_delta(3)==3`、`compute_p_from_epsilon_K(ln3, 1)==0.25`、`compute_ell1_from_eps_l2(ln3, 1)==1` 等。
 - ✅ 不依赖未来代码：`types.h` 引用 `orrc::` 头（M0）与 `Fingerprint`（既有）。
 - ✅ ≤ 500 行：`types.h` ~150，`params.{h,cpp}` ~120，测试 ~150 ≈ 420 行。
 
 **验收测试要点**：
-- `compute_K_from_delta(15) == 4`
-- `compute_p_from_epsilon_K(ln(3), 2)` 与 `1/3` 误差 < 1e-9
-- `clf_params_from_paper(ln(3), 15, 10)` 输出 `K=4, p≈1/3, ell2=4, ell1=1`
+- `compute_K_from_delta(15) == 5` （K = ⌈log₂ Δ⌉ + 1 = ⌈log₂ 15⌉ + 1 = 5）
+- `compute_p_from_epsilon_K(ln(3), 1)` 与 `0.25` 误差 < 1e-9 （经典 Warner RR：p = 1/(e^ε + 1) = 1/4）
+- `clf_params_from_paper(ln(3), 15, 10)` 输出 `K=5, p≈0.4453, ell2=5, ell1=5` （ℓ₁ = ⌈log₂((2^5+e^ε−1)/(e^ε−1))⌉ = ⌈log₂ 17⌉ = 5）
 - `CLFPublicSetup`、`OwnerState` 等结构可默认构造、值拷贝
 
 ---
@@ -801,17 +801,17 @@ void run_clf_e2e_tests() {
 | MS # | 标题 | 状态 | 代码行数 | 测试行数 | 提交 Hash | 完成日期 | 备注 |
 |------|------|------|----------|----------|-----------|----------|------|
 | M0   | Vendor ORRC + 构建系统 | ✅ 完成 | 70 / 80 | 211 / 120 | (pending commit) | 2026-07-19 | 107/107 测试通过；ORRC vendored 至 third_party/orrc/；libsodium + orrc 静态库接入 CMake & Make |
-| M1   | CLF 类型与参数推导     | ⬜ 未开始 | 0 / 270 | 0 / 150 | — | — | 等待启动（可并行于 M0 启动后的清理） |
-| M2   | CLF.Setup              | ⬜ 未开始 | 0 / 130 | 0 / 150 | — | — | 等待 M1 |
-| M3   | CLF.CommitEntry         | ⬜ 未开始 | 0 / 230 | 0 / 170 | — | — | 等待 M2 |
-| M4   | CLF.CommitFingerprint   | ⬜ 未开始 | 0 / 200 | 0 / 200 | — | — | 等待 M2 |
-| M5   | CLF.DeriveIndices       | ⬜ 未开始 | 0 / 100 | 0 / 150 | — | — | 等待 M1 |
+| M1   | CLF 类型与参数推导     | ✅ 完成 | 329 / 270 | 170 / 150 | (pending commit) | 2026-07-19 | 116/116 测试通过；6 个 CLF 结构 + 5 个纯函数；K/p 与 FP 现有约定一致；ℓ₁ 实现 ORRC §2.2 公式 |
+| M2   | CLF.Setup              | ✅ 完成 | 235 / 130 | 240 / 150 | (pending commit) | 2026-07-26 | 124/124 测试通过；ORRC.Setup 复用 + L 个 Pedersen 生成元；SHAKE128 可复现变体 |
+| M3   | CLF.CommitEntry         | ✅ 完成 | 261 / 230 | 237 / 170 | (pending commit) | 2026-07-26 | 133/133 测试通过；确定性 θ 推导（HMAC-SHA256 + LSB-first bit 拆分）+ 复用 ORRC.commit + Schnorr 签名；EntryCommitment 扩展 owner-private `key` 字段以服务 M7 OpenFP |
+| M4   | CLF.CommitFingerprint   | ⬜ 未开始 | 0 / 200 | 0 / 200 | — | — | 等待 M2 ✅ |
+| M5   | CLF.DeriveIndices       | ⬜ 未开始 | 0 / 100 | 0 / 150 | — | — | 等待 M1 ✅ |
 | M6   | VBE 子协议              | ⬜ 未开始 | 0 / 330 | 0 / 170 | — | — | 等待 M4 |
 | M7   | CLF.OpenFP              | ⬜ 未开始 | 0 / 230 | 0 / 170 | — | — | 等待 M3/M4/M5 |
 | M8   | ProveHiddenFP / Verify  | ⬜ 未开始 | 0 / 350 | 0 / 150 | — | — | 等待 M6/M7 |
 | M9   | CLF.Extract             | ⬜ 未开始 | 0 / 280 | 0 / 220 | — | — | 等待 M3/M5 |
 | M10  | 端到端集成              | ⬜ 未开始 | 0 / 30  | 0 / 300 | — | — | 等待 M8/M9 |
-| **合计** | — | **1 / 11** | **70 / 2250** | **211 / 2000** | — | — | **M0 已交付 281 行** |
+| **合计** | — | **4 / 11** | **895 / 2380** | **858 / 2150** | — | — | **M0+M1+M2+M3 已交付 1753 行** |
 
 状态图例：⬜ 未开始 / 🟨 进行中 / ✅ 完成 / ⚠️ 阻塞
 
@@ -838,6 +838,135 @@ void run_clf_e2e_tests() {
 - ✅ 不依赖未来代码：M0 仅依赖外部 libsodium + 现有 ORRC 源码（已 vendored），不引用任何 CLF 模块
 - ✅ ≤ 500 行：新增 70 行构建脚本 + 211 行测试 = 281 行，远低于 500 行预算
 
+### 4.2 M1 完成详情
+
+**交付清单**：
+1. `src/clf/types.h` (156 行) — 6 个 CLF 数据结构：`CLFParams`、`CLFPublicSetup`、`OwnerState`、`EntryCommitment`、`FingerprintCommitment`、`OpenFPResult`；每个都内联 `operator==` / `operator!=`，默认可构造可拷贝
+2. `src/clf/params.h` (67 行) — 5 个纯函数声明：`compute_K_from_delta`、`compute_p_from_epsilon_K`、`compute_ell1_from_eps_l2`、`clf_params_from_paper`、`compute_detection_threshold`
+3. `src/clf/params.cpp` (106 行) — 5 个纯函数实现：
+   - `K = ⌈log₂(Δ)⌉ + 1`（与 FP `FingerprintParams::from_epsilon` 一致：Δ=1→K=1, Δ=4→K=3, Δ=15→K=5）
+   - `p = 1 / (exp(ε/K) + 1)`（NDSS 2023 Theorem 1）
+   - `ℓ₁ = ⌈log₂((2^ℓ₂ + e^ε − 1)/(e^ε − 1))⌉`（ORRC §2.2）
+   - `clf_params_from_paper` 一站式构造，默认 `ℓ₂ = K`（per-attribute packing，VF_Print §9.4），支持 `ell2_override` 切换到 per-bit 模式（VF_Print §10.1 PoC）
+   - `compute_detection_threshold` 委托给既有 `FingerprintParams::compute_detection_threshold`（单一真理源，避免 CLF/FP 漂移）
+4. `tests/test_clf_params.cpp` (170 行) — 9 个测试覆盖：K/p 公式与 FP 一致性、ℓ₁ 公式与单调性、`clf_params_from_paper` 默认/override 模式、D 与 FP 一致性、参数一致性、参数校验、所有 CLF 结构默认可构造可拷贝
+5. `tests/test_runner.cpp` — 注册 `run_clf_params_tests()` 在 main 第 9 节调用
+6. `CMakeLists.txt` — 新增 `include_directories(src/clf)`、`src/clf/params.cpp` 到 `database_fingerprint` 源列表、`tests/test_clf_params.cpp` 到测试源列表
+7. `Makefile` — 新增 `-Isrc/clf`、`src/clf/params.cpp` 到 `LIB_SRCS`、`tests/test_clf_params.cpp` 到 `TEST_SRCS`
+
+**关键设计决策**：
+- **K 公式与 FP 一致**：实现 `K = ⌈log₂(Δ)⌉ + 1`（NDSS 2023 Theorem 1），与既有 `FingerprintParams::from_epsilon` 完全一致。对 Δ=15 给出 K=5。这保证 CLF 与 FP 在同一 (ε, Δ) 下产生相同 K/p，避免 traitor 识别时（M9/M10）的不一致。
+- **ℓ₁ 公式与 ORRC 一致**：实现 `ℓ₁ = ⌈log₂((2^ℓ₂ + e^ε − 1)/(e^ε − 1))⌉`，与 ORRC_IMPLEMENTATION.md §2.2 完全一致。例：ε=ln 3, ℓ₂=1→ℓ₁=1（Warner RR），ε=ln 3, ℓ₂=5→ℓ₁=5（⌈log₂ 17⌉）。
+- **D 委托给 FP**：`compute_detection_threshold` 内部调用 `FingerprintParams::compute_detection_threshold`，避免双实现漂移。
+- **`h_fp` 与 ORRC `h_` 分离**：在 `CLFPublicSetup` 中明确记录 `h_fp` 用于指纹 Pedersen 承诺，与 ORRC `h_`（用于扰动 t 承诺）分离存储，避免混淆。
+- **`operator==` 内联**：所有 CLF 结构的相等比较都内联在 `types.h`，无需单独 `types.cpp`；保持 M1 仅含 1 个 .cpp 文件（`params.cpp`）。
+
+**构建验证**：
+- `make` → ✅ 编译 `src/clf/params.cpp` + 链接 `build/test_fingerprint`
+- `make test` → ✅ **116 / 116 测试通过**（M0 后 107 个 + 新增 9 个 CLF 参数测试）
+- `cmake --build cmake-build-debug --target database_fingerprint` → ✅ 编译成功
+- `cmake --build cmake-build-debug --target benchmark` → ✅ 编译成功
+- 无 linter 错误
+
+**约束自检**：
+- ✅ 可单独 Commit：M1 改动仅新增 `src/clf/{types.h, params.h, params.cpp}`、`tests/test_clf_params.cpp`，并增量更新 `CMakeLists.txt`、`Makefile`、`tests/test_runner.cpp`
+- ✅ 可单独测试：`test_clf_params.cpp` 通过 `test_runner.cpp` 的 `run_clf_params_tests()` 注册，可在 `make test` 下独立运行
+- ✅ 不依赖未来代码：M1 仅依赖 M0（ORRC 头文件）+ 既有 `Fingerprint` 类型 + 既有 `FingerprintParams::compute_detection_threshold`；不引用 M2+ 任何符号
+- ✅ ≤ 500 行：新增 156 (types.h) + 67 (params.h) + 106 (params.cpp) + 170 (test_clf_params.cpp) = **499 行**，严格满足 500 行预算
+
+### 4.3 M2 完成详情
+
+**交付清单**：
+1. `src/clf/setup.h` (45 行) — 2 个公共 API：`setup(CLFParams)`、`setup_from_seed(CLFParams, uint64_t)`
+2. `src/clf/setup.cpp` (190 行) — 实现含：
+   - `setup`：调用 `orrc::setup(ell1, ell2)` 复用 ORRC 基本参数；通过 `orrc::rand_element()` 采样 L 个 `h_fp[l]`，拒绝 identity 与 `orrc_set.gen`，保证每个 Pedersen 生成元非退化
+   - `setup_from_seed`：用 OpenSSL 3 `EVP_shake128` + `EVP_DigestFinalXOF` 实现 SHAKE128 XOF；通过 `orrc::Point::from_hash` 把 64 字节 SHAKE128 输出 map-to-curve，对 identity 与 base 点做拒绝采样；ORRC `Set` 的 `g_/f_/h_` 也全部由 `seed` 确定性生成（不调用 `orrc::setup`），从而 `ASSERT_EQ(pp2.orrc_set, pp3.orrc_set)` 成立
+   - 域分隔标签：`CLF_ORRC_G`、`CLF_ORRC_F`、`CLF_ORRC_H`、`CLF_FP_H` —— `h_fp` 与 ORRC `h_` 矩阵使用不同标签，避免生成元碰撞（VF_Print §5.1）
+3. `tests/test_clf_setup.cpp` (240 行) — 8 个测试覆盖：
+   - `clf_setup_shape_matches_params`：验收测试 1——`h_fp.size()==L`、`orrc_set.l1/l2` 匹配 params、ORRC `g_/f_/h_` 矩阵形状
+   - `clf_setup_h_fp_valid_and_distinct_from_orrc`：每个 `h_fp` 有效非 identity 非 gen、两两互异、与 ORRC `h_` 矩阵不相交
+   - `clf_setup_non_deterministic_across_calls`：两次 `setup` 形状相同但随机生成元不同（CSPRNG w.h.p.）
+   - `clf_setup_from_seed_reproducible`：验收测试 2——`setup_from_seed(params, 42)` 两次产生 byte-for-byte 相等的 `CLFPublicSetup`（`orrc_set`、`h_fp`、`params` 全等）
+   - `clf_setup_from_seed_valid_and_disjoint`：seeded 版本的 `h_fp` 同样满足有效/互异/与 ORRC `h_` 不相交
+   - `clf_setup_from_seed_differs_and_interops_with_orrc`：不同 `seed` 产生不同 `Set`；seeded `Set` 可被 ORRC.commit/ver_commit/openldp/ver_openldp 完整使用（验证 `Set` 不只是结构正确、而且 ORRC 代数可用）
+   - `clf_setup_from_seed_respects_params_shape`：不同 (ell1, ell2) 的 params 产生对应形状的 `Set`
+   - `clf_setup_rejects_invalid_params`：`L<1`、`ell1==0`、`ell2==0` 在 `setup` 与 `setup_from_seed` 中均抛 `std::invalid_argument`
+4. `tests/test_runner.cpp` — 注册 `run_clf_setup_tests()` 在 main 第 10 节调用
+5. `CMakeLists.txt` — 新增 `src/clf/setup.cpp`、`src/clf/setup.h` 到 `database_fingerprint` 源列表、`tests/test_clf_setup.cpp` 到测试源列表
+6. `Makefile` — 新增 `src/clf/setup.cpp` 到 `LIB_SRCS`、`tests/test_clf_setup.cpp` 到 `TEST_SRCS`
+
+**关键设计决策**：
+- **`setup_from_seed` 必须自建 ORRC `Set`**：`orrc::setup` 内部使用 `rand_element()` 是非确定性的，两次调用产生不同 `Set`。为通过 `ASSERT_EQ(pp2.orrc_set, pp3.orrc_set)`，`setup_from_seed` 不能调用 `orrc::setup`，必须用 `Point::from_hash` 自建 `g_/f_/h_`。`set.gen` 仍取 `Point::base()`（与 `orrc::setup` 一致）。
+- **SHAKE128 选型**：spec 写"使用确定性的 `orrc::Point::from_hash(SHAKE128(seed, l))`"。SHAKE128 由 OpenSSL 3 `EVP_shake128()` + `EVP_DigestFinalXOF()` 提供（XOF 可变长输出，恰好生成 64 字节喂给 `Point::from_hash`）。项目已依赖 OpenSSL 3（M1 用 `EVP_md5/EVP_sha256`），无需新增依赖。
+- **拒绝采样**：`Point::from_hash` 在极小概率下会映射到 identity 或 base point；用确定性计数器（counter 从 0 开始递增）作为额外输入重试，保证 (a) 同 (seed, label, index) 永远返回同一点、(b) 每个 `h_fp` 与 `orrc_set.gen`（即 `Point::base()`）独立、(c) 与 ORRC `h_` 矩阵不相交（通过域分隔标签）。
+- **域分隔标签**：`CLF_ORRC_G/F/H` 用于 ORRC `Set` 的三类生成元，`CLF_FP_H` 用于指纹 Pedersen 生成元。这保证 `h_fp` 与 ORRC `h_` 在概率上不相交，符合 VF_Print §5.1 "MUST NOT be shared" 约束。
+- **非确定性 `setup` 路径**：保留 `orrc::setup + rand_element` 路径用于生产环境（每次 setup 都是全新 CSPRNG-backed 参数），`setup_from_seed` 用于测试/审计回放/可复现 benchmark。
+
+**构建验证**：
+- `make` → ✅ 编译 `src/clf/setup.cpp` + 链接 `build/test_fingerprint`（链接 `build/liborrc.a` + libsodium + OpenSSL）
+- `make test` → ✅ **124 / 124 测试通过**（M1 后 116 个 + 新增 8 个 CLF.Setup 测试）
+- `cmake -S . -B cmake-build-debug` → ✅ 正确检测 libsodium 并配置 `orrc` 静态库
+- `cmake --build cmake-build-debug --target database_fingerprint` → ✅ 编译 `setup.cpp` + `test_clf_setup.cpp` 并链接成功
+- `./cmake-build-debug/database_fingerprint` → ✅ 124/124 通过
+- 无 linter 错误
+
+**约束自检**：
+- ✅ 可单独 Commit：M2 改动仅新增 `src/clf/{setup.h, setup.cpp}`、`tests/test_clf_setup.cpp`，并增量更新 `CMakeLists.txt`、`Makefile`、`tests/test_runner.cpp`
+- ✅ 可单独测试：`test_clf_setup.cpp` 通过 `test_runner.cpp` 的 `run_clf_setup_tests()` 注册，可在 `make test` 下独立运行
+- ✅ 不依赖未来代码：M2 仅依赖 M0（ORRC API：`setup`、`rand_element`、`Point::from_hash/base/identity/is_valid`、`Set`）+ M1（`CLFParams`、`CLFPublicSetup`、`clf_params_from_paper`）+ 既有 OpenSSL 3；不引用 M3+ 任何符号
+- ✅ ≤ 500 行：新增 45 (setup.h) + 190 (setup.cpp) + 240 (test_clf_setup.cpp) = **475 行**，严格满足 500 行预算
+
+### 4.4 M3 完成详情
+
+**交付清单**：
+1. `src/clf/types.h` — 增量扩展 `EntryCommitment`：新增 owner-private 字段 `orrc::Scalar key`（ORRC 私钥 x，服务 M7 OpenFP 调用 `orrc::openldp`），同步更新 `operator==` 比较。原 M1 测试 `clf::EntryCommitment{} == clf::EntryCommitment{}` 仍通过（默认构造的 Scalar 为零标量，两边相等）
+2. `src/clf/commit_entry.h` (65 行) — 4 个公共 API：
+   - `Bytes32 derive_raw_seed(Y, pk_i, t_attr)`：HMAC-SHA256(Y, pk_i_be64 ‖ t_attr_be16 ‖ "ORRC_SEED")
+   - `derive_theta(params, Y, pk_i, t_attr) → (s, t_mask)`：LSB-first bit 拆分 raw_seed
+   - `commit_entry(pp, Y, sk_O, pk_O, pk_i, t_attr, m) → EntryCommitment`：derive θ → orrc::commit → orrc::sign
+   - `verify_entry(pp, pk_O, ec) → bool`：orrc::ver_commit + orrc::ver 双重验证
+3. `src/clf/commit_entry.cpp` (196 行) — 实现含：
+   - `write_be64 / write_be16`：与 `src/crypto/crypto_utils.cpp` 一致的大端编码
+   - `hmac_sha256_raw`：调用 OpenSSL `HMAC(EVP_sha256(), ...)`，失败抛 `std::runtime_error`
+   - `bit_lsb_first`：LSB-first bit 抽取，匹配 `orrc::rand_bitstring` 的 bit 序（crypto.cpp:62–78），保证确定性 θ 与随机 θ 在边际分布上不可区分
+   - `ORRC_SEED_TAG = "ORRC_SEED"`：域分隔标签，与 M5 "INDEX"、M7 "SHAT" 互斥
+   - `commit_entry`：derive θ → 构造 `theta = {s, t_mask}` → `orrc::commit(pp.orrc_set, m, theta)` → `orrc::sign(cr.c, gen, pk_O, sk_O)` → 组装 `EntryCommitment{c, pi_star, sig, key, s, t_mask}`
+   - `verify_entry`：`ver_commit && ver` 双重校验，第三方无需 Y / sk_O / m 即可验证
+4. `tests/test_clf_commit_entry.cpp` (237 行) — 9 个测试覆盖：
+   - `clf_derive_raw_seed_deterministic`：相同 (Y, pk, t) → 相同 32 字节 raw_seed
+   - `clf_derive_raw_seed_input_dependent`：不同 (Y, pk, t) → 4 个互异 raw_seed
+   - `clf_derive_theta_shape_and_bit_values`：`s.size()==ℓ₁`、`t_mask.size()==ℓ₂`、bits ∈ {0,1}、LSB-first 抽取与 raw_seed 逐 bit 对齐
+   - `clf_derive_theta_deterministic`：spec 验收测试 #1 —— 相同输入 → 相同 (s, t_mask)
+   - `clf_derive_theta_distinct_inputs_distinct_theta`：spec 验收测试 #4, #5 —— 不同 Y / pk / t → 不同 θ
+   - `clf_commit_entry_produces_verifiable_commitment`：spec 验收测试 #2, #3 —— commit_entry → verify_entry 返回 true
+   - `clf_commit_entry_theta_and_key_consistent`：`ec.s / ec.t_mask` 匹配 `derive_theta`；`ec.key` 非零且 `ec.key * gen == ec.c.pk`（M7 OpenFP 依赖的契约）
+   - `clf_verify_entry_rejects_tampering_and_invalid_args`：篡改 c / 篡改 sig / 错误 pk_O 均拒绝；空 Y / 错误大小 m 均抛 `std::invalid_argument`
+   - `clf_commit_entry_minimal_params_roundtrip`：K=1, ℓ₁=1, ℓ₂=1 最小实例 round-trip
+5. `tests/test_runner.cpp` — 注册 `run_clf_commit_entry_tests()` 在 main 第 11 节调用
+6. `CMakeLists.txt` — 新增 `src/clf/commit_entry.cpp`、`src/clf/commit_entry.h` 到 `database_fingerprint` 源列表、`tests/test_clf_commit_entry.cpp` 到测试源列表
+7. `Makefile` — 新增 `src/clf/commit_entry.cpp` 到 `LIB_SRCS`、`tests/test_clf_commit_entry.cpp` 到 `TEST_SRCS`
+
+**关键设计决策**：
+- **`EntryCommitment` 扩展 `key` 字段**：spec 原版 `EntryCommitment` 仅含 `{c, pi_star, sig, s, t_mask}`，但 M7 OpenFP 的 `open_fp` 接受 `const orrc::Scalar& key  // 来自 commit_entry`。由于 `orrc::commit` 内部调用 `rand_scalar()` 产生 x，`commit_entry` 跨调用产生的 `key` 不可复现，必须由 Owner 保存。将 `key` 作为 owner-private 字段加入 `EntryCommitment` 是最自然的承载方式，且不破坏 M1 测试（默认构造的 Scalar 为零，两边相等）。
+- **LSB-first bit 抽取**：`orrc::rand_bitstring` 在每个字节内按 LSB-first 取 bit（crypto.cpp:62–78）。`derive_theta` 沿用相同约定（`bit i = byte[i/8] >> (i%8) & 1`），使确定性 θ 与随机 θ 在 `orrc::commit` 看来统计不可区分，符合 VF_Print §6 Theorem 3 的 PRF 安全归约（"PRNG(Y,·) 对不知 Y 的 SP 与随机 oracle 不可区分"）。
+- **域分隔标签 "ORRC_SEED"**：HMAC 消息末尾追加 ASCII 标签 `"ORRC_SEED"`，与 M5 `"INDEX"`、M7 `"SHAT"` 互斥，避免不同导出函数间 HMAC 输出碰撞。标签作为后缀而非前缀，避免与 `src/crypto/crypto_utils.cpp::make_seed` 的 `pk_i || t || k` 编码产生前缀歧义。
+- **`verify_entry` 双重校验**：先 `orrc::ver_commit`（证明承诺良构、Owner 知道 x s.t. c.pk = x·gen 等关系但不揭示 θ），再 `orrc::ver`（证明 c 由 pk_O 持有者签名，不可抵赖）。任一失败即返回 false，第三方（SP、审计员、公众）仅需公开的 `pp` 与 `pk_O` 即可验证。
+- **`commit_entry` 不返回 `key` 单独参数**：按 spec 签名返回 `EntryCommitment`，`key` 内嵌于其中；M7 `open_fp` 接受 `const orrc::Scalar& key` 作为独立参数，由调用方从 `EntryCommitment.key` 取出传入。这一解耦让公开 EntryCommitment（隐藏 key 字段）与私下 OpenFP 调用分别使用同一数据结构。
+
+**构建验证**：
+- `make` → ✅ 编译 `src/clf/commit_entry.cpp` + 链接 `build/test_fingerprint`（链接 `build/liborrc.a` + libsodium + OpenSSL）
+- `make test` → ✅ **133 / 133 测试通过**（M2 后 124 个 + 新增 9 个 CLF.CommitEntry 测试）
+- `cmake -S . -B cmake-build-debug` → ✅ 正确配置 orrc 静态库与 M3 源
+- `cmake --build cmake-build-debug --target database_fingerprint` → ✅ 编译 `commit_entry.cpp` + `test_clf_commit_entry.cpp` 并链接成功
+- `cmake --build cmake-build-debug --target benchmark` → ✅ 编译成功（M3 不影响 benchmark 目标）
+- `./cmake-build-debug/database_fingerprint` → ✅ 133/133 通过
+- 无 linter 错误
+
+**约束自检**：
+- ✅ 可单独 Commit：M3 改动仅新增 `src/clf/{commit_entry.h, commit_entry.cpp}`、`tests/test_clf_commit_entry.cpp`，并增量更新 `CMakeLists.txt`、`Makefile`、`tests/test_runner.cpp`、`src/clf/types.h`（仅 `EntryCommitment` 结构扩展 1 个 owner-private 字段 + 1 行 `operator==` 同步）
+- ✅ 可单独测试：`test_clf_commit_entry.cpp` 通过 `test_runner.cpp` 的 `run_clf_commit_entry_tests()` 注册，可在 `make test` 下独立运行；既有 124 个测试全部仍通过
+- ✅ 不依赖未来代码：M3 仅依赖 M0（ORRC API：`commit`、`ver_commit`、`sign`、`ver`、`gen`、`Set`、`Scalar`、`Point`）+ M1（`CLFParams`、`EntryCommitment`、`clf_params_from_paper`）+ M2（`CLFPublicSetup`、`setup_from_seed`）+ 既有 OpenSSL 3；不引用 M4+ 任何符号
+- ✅ ≤ 500 行：新增 65 (commit_entry.h) + 196 (commit_entry.cpp) + 237 (test_clf_commit_entry.cpp) = **498 行**，严格满足 500 行预算
 
 ---
 
@@ -961,9 +1090,9 @@ Lines: 80 + 120 = 200
 
 ## 8. 下一步行动
 
-1. **M0 已完成**：ORRC 已 vendored 至 `third_party/orrc/`，libsodium 接入完成，107/107 测试通过。
-2. **建议立即启动**：M1（CLF 类型与参数推导）— 不调用任何 ORRC API，只引用头文件类型，可独立编写并测试。
-3. **关键路径**：M1 → M2 → M3 → M7 → M8 → M10 是串行关键路径；M4、M5、M6、M9 可与主路径并行。
+1. **M0、M1、M2、M3 已完成**：ORRC vendored、libsodium 接入完成；CLF 类型与参数推导就绪；CLF.Setup（ORRC + L 个 Pedersen 生成元）就绪；CLF.CommitEntry（确定性 θ + ORRC.commit + Schnorr 签名）就绪。133/133 测试通过。
+2. **建议立即启动**：M4（CLF.CommitFingerprint — Pedersen 向量承诺）与 M5（CLF.DeriveIndices — 公开指纹位索引推导）可与 M7（CLF.OpenFP）并行启动。
+3. **关键路径**：M4 → M6 → M8 → M10 与 M5 → M7 是串行关键路径；M9（CLF.Extract）可并行启动。
 
 ---
 

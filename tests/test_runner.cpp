@@ -21,6 +21,9 @@ void run_extractor_tests();
 void run_integration_tests();
 void run_privacy_budget_tests();
 void run_orrc_smoke_tests();  // M0: vendored ORRC smoke tests
+void run_clf_params_tests();   // M1: CLF parameter derivation tests
+void run_clf_setup_tests();   // M2: CLF.Setup tests
+void run_clf_commit_entry_tests();  // M3: CLF.CommitEntry tests
 
 int main() {
     fprintf(stdout, "=== Database Fingerprinting Unit Tests ===\n");
@@ -49,6 +52,15 @@ int main() {
 
     fprintf(stdout, "\n--- [8] ORRC Smoke (M0: vendored ORRC primitives) ---\n");
     run_orrc_smoke_tests();
+
+    fprintf(stdout, "\n--- [9] CLF Parameters (M1: type vocabulary + parameter derivation) ---\n");
+    run_clf_params_tests();
+
+    fprintf(stdout, "\n--- [10] CLF Setup (M2: ORRC.Setup + L Pedersen generators) ---\n");
+    run_clf_setup_tests();
+
+    fprintf(stdout, "\n--- [11] CLF CommitEntry (M3: deterministic θ + ORRC.commit + Schnorr sign) ---\n");
+    run_clf_commit_entry_tests();
 
     // Summary
     int passed = 0, failed = 0;

@@ -227,6 +227,78 @@ bench/data_loader.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/benchmark.dir/build.make CMakeFiles/benchmark.dir/bench/data_loader.cpp.s
 .PHONY : bench/data_loader.cpp.s
 
+src/clf/commit_entry.o: src/clf/commit_entry.cpp.o
+.PHONY : src/clf/commit_entry.o
+
+# target to build an object file
+src/clf/commit_entry.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/src/clf/commit_entry.cpp.o
+.PHONY : src/clf/commit_entry.cpp.o
+
+src/clf/commit_entry.i: src/clf/commit_entry.cpp.i
+.PHONY : src/clf/commit_entry.i
+
+# target to preprocess a source file
+src/clf/commit_entry.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/src/clf/commit_entry.cpp.i
+.PHONY : src/clf/commit_entry.cpp.i
+
+src/clf/commit_entry.s: src/clf/commit_entry.cpp.s
+.PHONY : src/clf/commit_entry.s
+
+# target to generate assembly for a file
+src/clf/commit_entry.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/src/clf/commit_entry.cpp.s
+.PHONY : src/clf/commit_entry.cpp.s
+
+src/clf/params.o: src/clf/params.cpp.o
+.PHONY : src/clf/params.o
+
+# target to build an object file
+src/clf/params.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/src/clf/params.cpp.o
+.PHONY : src/clf/params.cpp.o
+
+src/clf/params.i: src/clf/params.cpp.i
+.PHONY : src/clf/params.i
+
+# target to preprocess a source file
+src/clf/params.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/src/clf/params.cpp.i
+.PHONY : src/clf/params.cpp.i
+
+src/clf/params.s: src/clf/params.cpp.s
+.PHONY : src/clf/params.s
+
+# target to generate assembly for a file
+src/clf/params.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/src/clf/params.cpp.s
+.PHONY : src/clf/params.cpp.s
+
+src/clf/setup.o: src/clf/setup.cpp.o
+.PHONY : src/clf/setup.o
+
+# target to build an object file
+src/clf/setup.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/src/clf/setup.cpp.o
+.PHONY : src/clf/setup.cpp.o
+
+src/clf/setup.i: src/clf/setup.cpp.i
+.PHONY : src/clf/setup.i
+
+# target to preprocess a source file
+src/clf/setup.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/src/clf/setup.cpp.i
+.PHONY : src/clf/setup.cpp.i
+
+src/clf/setup.s: src/clf/setup.cpp.s
+.PHONY : src/clf/setup.s
+
+# target to generate assembly for a file
+src/clf/setup.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/src/clf/setup.cpp.s
+.PHONY : src/clf/setup.cpp.s
+
 src/crypto/crypto_utils.o: src/crypto/crypto_utils.cpp.o
 .PHONY : src/crypto/crypto_utils.o
 
@@ -415,6 +487,78 @@ src/privacy/PrivacyBudgetManager.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/src/privacy/PrivacyBudgetManager.cpp.s
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/benchmark.dir/build.make CMakeFiles/benchmark.dir/src/privacy/PrivacyBudgetManager.cpp.s
 .PHONY : src/privacy/PrivacyBudgetManager.cpp.s
+
+tests/test_clf_commit_entry.o: tests/test_clf_commit_entry.cpp.o
+.PHONY : tests/test_clf_commit_entry.o
+
+# target to build an object file
+tests/test_clf_commit_entry.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_entry.cpp.o
+.PHONY : tests/test_clf_commit_entry.cpp.o
+
+tests/test_clf_commit_entry.i: tests/test_clf_commit_entry.cpp.i
+.PHONY : tests/test_clf_commit_entry.i
+
+# target to preprocess a source file
+tests/test_clf_commit_entry.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_entry.cpp.i
+.PHONY : tests/test_clf_commit_entry.cpp.i
+
+tests/test_clf_commit_entry.s: tests/test_clf_commit_entry.cpp.s
+.PHONY : tests/test_clf_commit_entry.s
+
+# target to generate assembly for a file
+tests/test_clf_commit_entry.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_entry.cpp.s
+.PHONY : tests/test_clf_commit_entry.cpp.s
+
+tests/test_clf_params.o: tests/test_clf_params.cpp.o
+.PHONY : tests/test_clf_params.o
+
+# target to build an object file
+tests/test_clf_params.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/tests/test_clf_params.cpp.o
+.PHONY : tests/test_clf_params.cpp.o
+
+tests/test_clf_params.i: tests/test_clf_params.cpp.i
+.PHONY : tests/test_clf_params.i
+
+# target to preprocess a source file
+tests/test_clf_params.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/tests/test_clf_params.cpp.i
+.PHONY : tests/test_clf_params.cpp.i
+
+tests/test_clf_params.s: tests/test_clf_params.cpp.s
+.PHONY : tests/test_clf_params.s
+
+# target to generate assembly for a file
+tests/test_clf_params.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/tests/test_clf_params.cpp.s
+.PHONY : tests/test_clf_params.cpp.s
+
+tests/test_clf_setup.o: tests/test_clf_setup.cpp.o
+.PHONY : tests/test_clf_setup.o
+
+# target to build an object file
+tests/test_clf_setup.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/tests/test_clf_setup.cpp.o
+.PHONY : tests/test_clf_setup.cpp.o
+
+tests/test_clf_setup.i: tests/test_clf_setup.cpp.i
+.PHONY : tests/test_clf_setup.i
+
+# target to preprocess a source file
+tests/test_clf_setup.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/tests/test_clf_setup.cpp.i
+.PHONY : tests/test_clf_setup.cpp.i
+
+tests/test_clf_setup.s: tests/test_clf_setup.cpp.s
+.PHONY : tests/test_clf_setup.s
+
+# target to generate assembly for a file
+tests/test_clf_setup.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/tests/test_clf_setup.cpp.s
+.PHONY : tests/test_clf_setup.cpp.s
 
 tests/test_crypto.o: tests/test_crypto.cpp.o
 .PHONY : tests/test_crypto.o
@@ -748,6 +892,15 @@ help:
 	@echo "... bench/data_loader.o"
 	@echo "... bench/data_loader.i"
 	@echo "... bench/data_loader.s"
+	@echo "... src/clf/commit_entry.o"
+	@echo "... src/clf/commit_entry.i"
+	@echo "... src/clf/commit_entry.s"
+	@echo "... src/clf/params.o"
+	@echo "... src/clf/params.i"
+	@echo "... src/clf/params.s"
+	@echo "... src/clf/setup.o"
+	@echo "... src/clf/setup.i"
+	@echo "... src/clf/setup.s"
 	@echo "... src/crypto/crypto_utils.o"
 	@echo "... src/crypto/crypto_utils.i"
 	@echo "... src/crypto/crypto_utils.s"
@@ -769,6 +922,15 @@ help:
 	@echo "... src/privacy/PrivacyBudgetManager.o"
 	@echo "... src/privacy/PrivacyBudgetManager.i"
 	@echo "... src/privacy/PrivacyBudgetManager.s"
+	@echo "... tests/test_clf_commit_entry.o"
+	@echo "... tests/test_clf_commit_entry.i"
+	@echo "... tests/test_clf_commit_entry.s"
+	@echo "... tests/test_clf_params.o"
+	@echo "... tests/test_clf_params.i"
+	@echo "... tests/test_clf_params.s"
+	@echo "... tests/test_clf_setup.o"
+	@echo "... tests/test_clf_setup.i"
+	@echo "... tests/test_clf_setup.s"
 	@echo "... tests/test_crypto.o"
 	@echo "... tests/test_crypto.i"
 	@echo "... tests/test_crypto.s"
