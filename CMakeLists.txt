@@ -100,6 +100,10 @@ add_executable(database_fingerprint
         src/clf/setup.h
         src/clf/commit_entry.cpp # M3: CLF.CommitEntry
         src/clf/commit_entry.h
+        src/clf/commit_fingerprint.cpp # M4: CLF.CommitFingerprint
+        src/clf/commit_fingerprint.h
+        src/clf/derive_indices.cpp # M5: CLF.DeriveIndices
+        src/clf/derive_indices.h
         src/clf/types.h
         tests/test_crypto.cpp
         tests/test_extractor.cpp
@@ -111,6 +115,8 @@ add_executable(database_fingerprint
         tests/test_clf_params.cpp   # M1: CLF parameter tests
         tests/test_clf_setup.cpp    # M2: CLF.Setup tests
         tests/test_clf_commit_entry.cpp # M3: CLF.CommitEntry tests
+        tests/test_clf_commit_fingerprint.cpp # M4: CLF.CommitFingerprint tests
+        tests/test_clf_derive_indices.cpp # M5: CLF.DeriveIndices tests
         tests/test_privacy_budget.cpp
         tests/test_runner.cpp
         tests/test_types.cpp

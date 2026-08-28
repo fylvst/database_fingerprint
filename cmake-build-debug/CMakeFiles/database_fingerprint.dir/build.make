@@ -212,10 +212,38 @@ CMakeFiles/database_fingerprint.dir/src/clf/commit_entry.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/database_fingerprint.dir/src/clf/commit_entry.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /Users/fuyu/code/bs/database_fingerprint/src/clf/commit_entry.cpp -o CMakeFiles/database_fingerprint.dir/src/clf/commit_entry.cpp.s
 
+CMakeFiles/database_fingerprint.dir/src/clf/commit_fingerprint.cpp.o: CMakeFiles/database_fingerprint.dir/flags.make
+CMakeFiles/database_fingerprint.dir/src/clf/commit_fingerprint.cpp.o: /Users/fuyu/code/bs/database_fingerprint/src/clf/commit_fingerprint.cpp
+CMakeFiles/database_fingerprint.dir/src/clf/commit_fingerprint.cpp.o: CMakeFiles/database_fingerprint.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/database_fingerprint.dir/src/clf/commit_fingerprint.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/database_fingerprint.dir/src/clf/commit_fingerprint.cpp.o -MF CMakeFiles/database_fingerprint.dir/src/clf/commit_fingerprint.cpp.o.d -o CMakeFiles/database_fingerprint.dir/src/clf/commit_fingerprint.cpp.o -c /Users/fuyu/code/bs/database_fingerprint/src/clf/commit_fingerprint.cpp
+
+CMakeFiles/database_fingerprint.dir/src/clf/commit_fingerprint.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/database_fingerprint.dir/src/clf/commit_fingerprint.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /Users/fuyu/code/bs/database_fingerprint/src/clf/commit_fingerprint.cpp > CMakeFiles/database_fingerprint.dir/src/clf/commit_fingerprint.cpp.i
+
+CMakeFiles/database_fingerprint.dir/src/clf/commit_fingerprint.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/database_fingerprint.dir/src/clf/commit_fingerprint.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /Users/fuyu/code/bs/database_fingerprint/src/clf/commit_fingerprint.cpp -o CMakeFiles/database_fingerprint.dir/src/clf/commit_fingerprint.cpp.s
+
+CMakeFiles/database_fingerprint.dir/src/clf/derive_indices.cpp.o: CMakeFiles/database_fingerprint.dir/flags.make
+CMakeFiles/database_fingerprint.dir/src/clf/derive_indices.cpp.o: /Users/fuyu/code/bs/database_fingerprint/src/clf/derive_indices.cpp
+CMakeFiles/database_fingerprint.dir/src/clf/derive_indices.cpp.o: CMakeFiles/database_fingerprint.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/database_fingerprint.dir/src/clf/derive_indices.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/database_fingerprint.dir/src/clf/derive_indices.cpp.o -MF CMakeFiles/database_fingerprint.dir/src/clf/derive_indices.cpp.o.d -o CMakeFiles/database_fingerprint.dir/src/clf/derive_indices.cpp.o -c /Users/fuyu/code/bs/database_fingerprint/src/clf/derive_indices.cpp
+
+CMakeFiles/database_fingerprint.dir/src/clf/derive_indices.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/database_fingerprint.dir/src/clf/derive_indices.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /Users/fuyu/code/bs/database_fingerprint/src/clf/derive_indices.cpp > CMakeFiles/database_fingerprint.dir/src/clf/derive_indices.cpp.i
+
+CMakeFiles/database_fingerprint.dir/src/clf/derive_indices.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/database_fingerprint.dir/src/clf/derive_indices.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /Users/fuyu/code/bs/database_fingerprint/src/clf/derive_indices.cpp -o CMakeFiles/database_fingerprint.dir/src/clf/derive_indices.cpp.s
+
 CMakeFiles/database_fingerprint.dir/tests/test_crypto.cpp.o: CMakeFiles/database_fingerprint.dir/flags.make
 CMakeFiles/database_fingerprint.dir/tests/test_crypto.cpp.o: /Users/fuyu/code/bs/database_fingerprint/tests/test_crypto.cpp
 CMakeFiles/database_fingerprint.dir/tests/test_crypto.cpp.o: CMakeFiles/database_fingerprint.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_crypto.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_crypto.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/database_fingerprint.dir/tests/test_crypto.cpp.o -MF CMakeFiles/database_fingerprint.dir/tests/test_crypto.cpp.o.d -o CMakeFiles/database_fingerprint.dir/tests/test_crypto.cpp.o -c /Users/fuyu/code/bs/database_fingerprint/tests/test_crypto.cpp
 
 CMakeFiles/database_fingerprint.dir/tests/test_crypto.cpp.i: cmake_force
@@ -229,7 +257,7 @@ CMakeFiles/database_fingerprint.dir/tests/test_crypto.cpp.s: cmake_force
 CMakeFiles/database_fingerprint.dir/tests/test_extractor.cpp.o: CMakeFiles/database_fingerprint.dir/flags.make
 CMakeFiles/database_fingerprint.dir/tests/test_extractor.cpp.o: /Users/fuyu/code/bs/database_fingerprint/tests/test_extractor.cpp
 CMakeFiles/database_fingerprint.dir/tests/test_extractor.cpp.o: CMakeFiles/database_fingerprint.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_extractor.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_extractor.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/database_fingerprint.dir/tests/test_extractor.cpp.o -MF CMakeFiles/database_fingerprint.dir/tests/test_extractor.cpp.o.d -o CMakeFiles/database_fingerprint.dir/tests/test_extractor.cpp.o -c /Users/fuyu/code/bs/database_fingerprint/tests/test_extractor.cpp
 
 CMakeFiles/database_fingerprint.dir/tests/test_extractor.cpp.i: cmake_force
@@ -243,7 +271,7 @@ CMakeFiles/database_fingerprint.dir/tests/test_extractor.cpp.s: cmake_force
 CMakeFiles/database_fingerprint.dir/tests/test_generator.cpp.o: CMakeFiles/database_fingerprint.dir/flags.make
 CMakeFiles/database_fingerprint.dir/tests/test_generator.cpp.o: /Users/fuyu/code/bs/database_fingerprint/tests/test_generator.cpp
 CMakeFiles/database_fingerprint.dir/tests/test_generator.cpp.o: CMakeFiles/database_fingerprint.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_generator.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_generator.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/database_fingerprint.dir/tests/test_generator.cpp.o -MF CMakeFiles/database_fingerprint.dir/tests/test_generator.cpp.o.d -o CMakeFiles/database_fingerprint.dir/tests/test_generator.cpp.o -c /Users/fuyu/code/bs/database_fingerprint/tests/test_generator.cpp
 
 CMakeFiles/database_fingerprint.dir/tests/test_generator.cpp.i: cmake_force
@@ -257,7 +285,7 @@ CMakeFiles/database_fingerprint.dir/tests/test_generator.cpp.s: cmake_force
 CMakeFiles/database_fingerprint.dir/tests/test_inserter.cpp.o: CMakeFiles/database_fingerprint.dir/flags.make
 CMakeFiles/database_fingerprint.dir/tests/test_inserter.cpp.o: /Users/fuyu/code/bs/database_fingerprint/tests/test_inserter.cpp
 CMakeFiles/database_fingerprint.dir/tests/test_inserter.cpp.o: CMakeFiles/database_fingerprint.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_inserter.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_inserter.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/database_fingerprint.dir/tests/test_inserter.cpp.o -MF CMakeFiles/database_fingerprint.dir/tests/test_inserter.cpp.o.d -o CMakeFiles/database_fingerprint.dir/tests/test_inserter.cpp.o -c /Users/fuyu/code/bs/database_fingerprint/tests/test_inserter.cpp
 
 CMakeFiles/database_fingerprint.dir/tests/test_inserter.cpp.i: cmake_force
@@ -271,7 +299,7 @@ CMakeFiles/database_fingerprint.dir/tests/test_inserter.cpp.s: cmake_force
 CMakeFiles/database_fingerprint.dir/tests/test_integration.cpp.o: CMakeFiles/database_fingerprint.dir/flags.make
 CMakeFiles/database_fingerprint.dir/tests/test_integration.cpp.o: /Users/fuyu/code/bs/database_fingerprint/tests/test_integration.cpp
 CMakeFiles/database_fingerprint.dir/tests/test_integration.cpp.o: CMakeFiles/database_fingerprint.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_integration.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_integration.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/database_fingerprint.dir/tests/test_integration.cpp.o -MF CMakeFiles/database_fingerprint.dir/tests/test_integration.cpp.o.d -o CMakeFiles/database_fingerprint.dir/tests/test_integration.cpp.o -c /Users/fuyu/code/bs/database_fingerprint/tests/test_integration.cpp
 
 CMakeFiles/database_fingerprint.dir/tests/test_integration.cpp.i: cmake_force
@@ -285,7 +313,7 @@ CMakeFiles/database_fingerprint.dir/tests/test_integration.cpp.s: cmake_force
 CMakeFiles/database_fingerprint.dir/tests/test_orrc_smoke.cpp.o: CMakeFiles/database_fingerprint.dir/flags.make
 CMakeFiles/database_fingerprint.dir/tests/test_orrc_smoke.cpp.o: /Users/fuyu/code/bs/database_fingerprint/tests/test_orrc_smoke.cpp
 CMakeFiles/database_fingerprint.dir/tests/test_orrc_smoke.cpp.o: CMakeFiles/database_fingerprint.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_orrc_smoke.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_orrc_smoke.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/database_fingerprint.dir/tests/test_orrc_smoke.cpp.o -MF CMakeFiles/database_fingerprint.dir/tests/test_orrc_smoke.cpp.o.d -o CMakeFiles/database_fingerprint.dir/tests/test_orrc_smoke.cpp.o -c /Users/fuyu/code/bs/database_fingerprint/tests/test_orrc_smoke.cpp
 
 CMakeFiles/database_fingerprint.dir/tests/test_orrc_smoke.cpp.i: cmake_force
@@ -299,7 +327,7 @@ CMakeFiles/database_fingerprint.dir/tests/test_orrc_smoke.cpp.s: cmake_force
 CMakeFiles/database_fingerprint.dir/tests/test_clf_params.cpp.o: CMakeFiles/database_fingerprint.dir/flags.make
 CMakeFiles/database_fingerprint.dir/tests/test_clf_params.cpp.o: /Users/fuyu/code/bs/database_fingerprint/tests/test_clf_params.cpp
 CMakeFiles/database_fingerprint.dir/tests/test_clf_params.cpp.o: CMakeFiles/database_fingerprint.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_clf_params.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_clf_params.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/database_fingerprint.dir/tests/test_clf_params.cpp.o -MF CMakeFiles/database_fingerprint.dir/tests/test_clf_params.cpp.o.d -o CMakeFiles/database_fingerprint.dir/tests/test_clf_params.cpp.o -c /Users/fuyu/code/bs/database_fingerprint/tests/test_clf_params.cpp
 
 CMakeFiles/database_fingerprint.dir/tests/test_clf_params.cpp.i: cmake_force
@@ -313,7 +341,7 @@ CMakeFiles/database_fingerprint.dir/tests/test_clf_params.cpp.s: cmake_force
 CMakeFiles/database_fingerprint.dir/tests/test_clf_setup.cpp.o: CMakeFiles/database_fingerprint.dir/flags.make
 CMakeFiles/database_fingerprint.dir/tests/test_clf_setup.cpp.o: /Users/fuyu/code/bs/database_fingerprint/tests/test_clf_setup.cpp
 CMakeFiles/database_fingerprint.dir/tests/test_clf_setup.cpp.o: CMakeFiles/database_fingerprint.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_clf_setup.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_clf_setup.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/database_fingerprint.dir/tests/test_clf_setup.cpp.o -MF CMakeFiles/database_fingerprint.dir/tests/test_clf_setup.cpp.o.d -o CMakeFiles/database_fingerprint.dir/tests/test_clf_setup.cpp.o -c /Users/fuyu/code/bs/database_fingerprint/tests/test_clf_setup.cpp
 
 CMakeFiles/database_fingerprint.dir/tests/test_clf_setup.cpp.i: cmake_force
@@ -327,7 +355,7 @@ CMakeFiles/database_fingerprint.dir/tests/test_clf_setup.cpp.s: cmake_force
 CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_entry.cpp.o: CMakeFiles/database_fingerprint.dir/flags.make
 CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_entry.cpp.o: /Users/fuyu/code/bs/database_fingerprint/tests/test_clf_commit_entry.cpp
 CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_entry.cpp.o: CMakeFiles/database_fingerprint.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_entry.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_21) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_entry.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_entry.cpp.o -MF CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_entry.cpp.o.d -o CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_entry.cpp.o -c /Users/fuyu/code/bs/database_fingerprint/tests/test_clf_commit_entry.cpp
 
 CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_entry.cpp.i: cmake_force
@@ -338,10 +366,38 @@ CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_entry.cpp.s: cmake_for
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_entry.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /Users/fuyu/code/bs/database_fingerprint/tests/test_clf_commit_entry.cpp -o CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_entry.cpp.s
 
+CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_fingerprint.cpp.o: CMakeFiles/database_fingerprint.dir/flags.make
+CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_fingerprint.cpp.o: /Users/fuyu/code/bs/database_fingerprint/tests/test_clf_commit_fingerprint.cpp
+CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_fingerprint.cpp.o: CMakeFiles/database_fingerprint.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_22) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_fingerprint.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_fingerprint.cpp.o -MF CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_fingerprint.cpp.o.d -o CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_fingerprint.cpp.o -c /Users/fuyu/code/bs/database_fingerprint/tests/test_clf_commit_fingerprint.cpp
+
+CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_fingerprint.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_fingerprint.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /Users/fuyu/code/bs/database_fingerprint/tests/test_clf_commit_fingerprint.cpp > CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_fingerprint.cpp.i
+
+CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_fingerprint.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_fingerprint.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /Users/fuyu/code/bs/database_fingerprint/tests/test_clf_commit_fingerprint.cpp -o CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_fingerprint.cpp.s
+
+CMakeFiles/database_fingerprint.dir/tests/test_clf_derive_indices.cpp.o: CMakeFiles/database_fingerprint.dir/flags.make
+CMakeFiles/database_fingerprint.dir/tests/test_clf_derive_indices.cpp.o: /Users/fuyu/code/bs/database_fingerprint/tests/test_clf_derive_indices.cpp
+CMakeFiles/database_fingerprint.dir/tests/test_clf_derive_indices.cpp.o: CMakeFiles/database_fingerprint.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_23) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_clf_derive_indices.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/database_fingerprint.dir/tests/test_clf_derive_indices.cpp.o -MF CMakeFiles/database_fingerprint.dir/tests/test_clf_derive_indices.cpp.o.d -o CMakeFiles/database_fingerprint.dir/tests/test_clf_derive_indices.cpp.o -c /Users/fuyu/code/bs/database_fingerprint/tests/test_clf_derive_indices.cpp
+
+CMakeFiles/database_fingerprint.dir/tests/test_clf_derive_indices.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/database_fingerprint.dir/tests/test_clf_derive_indices.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /Users/fuyu/code/bs/database_fingerprint/tests/test_clf_derive_indices.cpp > CMakeFiles/database_fingerprint.dir/tests/test_clf_derive_indices.cpp.i
+
+CMakeFiles/database_fingerprint.dir/tests/test_clf_derive_indices.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/database_fingerprint.dir/tests/test_clf_derive_indices.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /Users/fuyu/code/bs/database_fingerprint/tests/test_clf_derive_indices.cpp -o CMakeFiles/database_fingerprint.dir/tests/test_clf_derive_indices.cpp.s
+
 CMakeFiles/database_fingerprint.dir/tests/test_privacy_budget.cpp.o: CMakeFiles/database_fingerprint.dir/flags.make
 CMakeFiles/database_fingerprint.dir/tests/test_privacy_budget.cpp.o: /Users/fuyu/code/bs/database_fingerprint/tests/test_privacy_budget.cpp
 CMakeFiles/database_fingerprint.dir/tests/test_privacy_budget.cpp.o: CMakeFiles/database_fingerprint.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_privacy_budget.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_24) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_privacy_budget.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/database_fingerprint.dir/tests/test_privacy_budget.cpp.o -MF CMakeFiles/database_fingerprint.dir/tests/test_privacy_budget.cpp.o.d -o CMakeFiles/database_fingerprint.dir/tests/test_privacy_budget.cpp.o -c /Users/fuyu/code/bs/database_fingerprint/tests/test_privacy_budget.cpp
 
 CMakeFiles/database_fingerprint.dir/tests/test_privacy_budget.cpp.i: cmake_force
@@ -355,7 +411,7 @@ CMakeFiles/database_fingerprint.dir/tests/test_privacy_budget.cpp.s: cmake_force
 CMakeFiles/database_fingerprint.dir/tests/test_runner.cpp.o: CMakeFiles/database_fingerprint.dir/flags.make
 CMakeFiles/database_fingerprint.dir/tests/test_runner.cpp.o: /Users/fuyu/code/bs/database_fingerprint/tests/test_runner.cpp
 CMakeFiles/database_fingerprint.dir/tests/test_runner.cpp.o: CMakeFiles/database_fingerprint.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_21) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_runner.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_25) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_runner.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/database_fingerprint.dir/tests/test_runner.cpp.o -MF CMakeFiles/database_fingerprint.dir/tests/test_runner.cpp.o.d -o CMakeFiles/database_fingerprint.dir/tests/test_runner.cpp.o -c /Users/fuyu/code/bs/database_fingerprint/tests/test_runner.cpp
 
 CMakeFiles/database_fingerprint.dir/tests/test_runner.cpp.i: cmake_force
@@ -369,7 +425,7 @@ CMakeFiles/database_fingerprint.dir/tests/test_runner.cpp.s: cmake_force
 CMakeFiles/database_fingerprint.dir/tests/test_types.cpp.o: CMakeFiles/database_fingerprint.dir/flags.make
 CMakeFiles/database_fingerprint.dir/tests/test_types.cpp.o: /Users/fuyu/code/bs/database_fingerprint/tests/test_types.cpp
 CMakeFiles/database_fingerprint.dir/tests/test_types.cpp.o: CMakeFiles/database_fingerprint.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_22) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_types.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_26) "Building CXX object CMakeFiles/database_fingerprint.dir/tests/test_types.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/database_fingerprint.dir/tests/test_types.cpp.o -MF CMakeFiles/database_fingerprint.dir/tests/test_types.cpp.o.d -o CMakeFiles/database_fingerprint.dir/tests/test_types.cpp.o -c /Users/fuyu/code/bs/database_fingerprint/tests/test_types.cpp
 
 CMakeFiles/database_fingerprint.dir/tests/test_types.cpp.i: cmake_force
@@ -392,6 +448,8 @@ database_fingerprint_OBJECTS = \
 "CMakeFiles/database_fingerprint.dir/src/clf/params.cpp.o" \
 "CMakeFiles/database_fingerprint.dir/src/clf/setup.cpp.o" \
 "CMakeFiles/database_fingerprint.dir/src/clf/commit_entry.cpp.o" \
+"CMakeFiles/database_fingerprint.dir/src/clf/commit_fingerprint.cpp.o" \
+"CMakeFiles/database_fingerprint.dir/src/clf/derive_indices.cpp.o" \
 "CMakeFiles/database_fingerprint.dir/tests/test_crypto.cpp.o" \
 "CMakeFiles/database_fingerprint.dir/tests/test_extractor.cpp.o" \
 "CMakeFiles/database_fingerprint.dir/tests/test_generator.cpp.o" \
@@ -401,6 +459,8 @@ database_fingerprint_OBJECTS = \
 "CMakeFiles/database_fingerprint.dir/tests/test_clf_params.cpp.o" \
 "CMakeFiles/database_fingerprint.dir/tests/test_clf_setup.cpp.o" \
 "CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_entry.cpp.o" \
+"CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_fingerprint.cpp.o" \
+"CMakeFiles/database_fingerprint.dir/tests/test_clf_derive_indices.cpp.o" \
 "CMakeFiles/database_fingerprint.dir/tests/test_privacy_budget.cpp.o" \
 "CMakeFiles/database_fingerprint.dir/tests/test_runner.cpp.o" \
 "CMakeFiles/database_fingerprint.dir/tests/test_types.cpp.o"
@@ -418,6 +478,8 @@ database_fingerprint: CMakeFiles/database_fingerprint.dir/src/privacy/PrivacyBud
 database_fingerprint: CMakeFiles/database_fingerprint.dir/src/clf/params.cpp.o
 database_fingerprint: CMakeFiles/database_fingerprint.dir/src/clf/setup.cpp.o
 database_fingerprint: CMakeFiles/database_fingerprint.dir/src/clf/commit_entry.cpp.o
+database_fingerprint: CMakeFiles/database_fingerprint.dir/src/clf/commit_fingerprint.cpp.o
+database_fingerprint: CMakeFiles/database_fingerprint.dir/src/clf/derive_indices.cpp.o
 database_fingerprint: CMakeFiles/database_fingerprint.dir/tests/test_crypto.cpp.o
 database_fingerprint: CMakeFiles/database_fingerprint.dir/tests/test_extractor.cpp.o
 database_fingerprint: CMakeFiles/database_fingerprint.dir/tests/test_generator.cpp.o
@@ -427,6 +489,8 @@ database_fingerprint: CMakeFiles/database_fingerprint.dir/tests/test_orrc_smoke.
 database_fingerprint: CMakeFiles/database_fingerprint.dir/tests/test_clf_params.cpp.o
 database_fingerprint: CMakeFiles/database_fingerprint.dir/tests/test_clf_setup.cpp.o
 database_fingerprint: CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_entry.cpp.o
+database_fingerprint: CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_fingerprint.cpp.o
+database_fingerprint: CMakeFiles/database_fingerprint.dir/tests/test_clf_derive_indices.cpp.o
 database_fingerprint: CMakeFiles/database_fingerprint.dir/tests/test_privacy_budget.cpp.o
 database_fingerprint: CMakeFiles/database_fingerprint.dir/tests/test_runner.cpp.o
 database_fingerprint: CMakeFiles/database_fingerprint.dir/tests/test_types.cpp.o
@@ -436,7 +500,7 @@ database_fingerprint: /opt/homebrew/opt/openssl@3/lib/libcrypto.dylib
 database_fingerprint: liborrc.a
 database_fingerprint: /opt/homebrew/lib/libsodium.dylib
 database_fingerprint: CMakeFiles/database_fingerprint.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_23) "Linking CXX executable database_fingerprint"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_27) "Linking CXX executable database_fingerprint"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/database_fingerprint.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

@@ -24,6 +24,8 @@ void run_orrc_smoke_tests();  // M0: vendored ORRC smoke tests
 void run_clf_params_tests();   // M1: CLF parameter derivation tests
 void run_clf_setup_tests();   // M2: CLF.Setup tests
 void run_clf_commit_entry_tests();  // M3: CLF.CommitEntry tests
+void run_clf_commit_fingerprint_tests();  // M4: CLF.CommitFingerprint tests
+void run_clf_derive_indices_tests();  // M5: CLF.DeriveIndices tests
 
 int main() {
     fprintf(stdout, "=== Database Fingerprinting Unit Tests ===\n");
@@ -61,6 +63,12 @@ int main() {
 
     fprintf(stdout, "\n--- [11] CLF CommitEntry (M3: deterministic θ + ORRC.commit + Schnorr sign) ---\n");
     run_clf_commit_entry_tests();
+
+    fprintf(stdout, "\n--- [12] CLF CommitFingerprint (M4: Pedersen vector commitment to f_c) ---\n");
+    run_clf_commit_fingerprint_tests();
+
+    fprintf(stdout, "\n--- [13] CLF DeriveIndices (M5: public K fingerprint bit-indices via HMAC-PRNG) ---\n");
+    run_clf_derive_indices_tests();
 
     // Summary
     int passed = 0, failed = 0;

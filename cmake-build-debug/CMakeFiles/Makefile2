@@ -91,7 +91,7 @@ clean: CMakeFiles/benchmark.dir/clean
 CMakeFiles/orrc.dir/all:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/orrc.dir/build.make CMakeFiles/orrc.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/orrc.dir/build.make CMakeFiles/orrc.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=35,36,37,38,39 "Built target orrc"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=39,40,41,42,43 "Built target orrc"
 .PHONY : CMakeFiles/orrc.dir/all
 
 # Build rule for subdir invocation for target.
@@ -108,7 +108,7 @@ orrc: CMakeFiles/orrc.dir/rule
 # codegen rule for target.
 CMakeFiles/orrc.dir/codegen:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/orrc.dir/build.make CMakeFiles/orrc.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=35,36,37,38,39 "Finished codegen for target orrc"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=39,40,41,42,43 "Finished codegen for target orrc"
 .PHONY : CMakeFiles/orrc.dir/codegen
 
 # clean rule for target.
@@ -123,12 +123,12 @@ CMakeFiles/orrc.dir/clean:
 CMakeFiles/database_fingerprint.dir/all: CMakeFiles/orrc.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34 "Built target database_fingerprint"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38 "Built target database_fingerprint"
 .PHONY : CMakeFiles/database_fingerprint.dir/all
 
 # Build rule for subdir invocation for target.
 CMakeFiles/database_fingerprint.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles 28
+	$(CMAKE_COMMAND) -E cmake_progress_start /Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles 32
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/database_fingerprint.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles 0
 .PHONY : CMakeFiles/database_fingerprint.dir/rule
@@ -140,7 +140,7 @@ database_fingerprint: CMakeFiles/database_fingerprint.dir/rule
 # codegen rule for target.
 CMakeFiles/database_fingerprint.dir/codegen:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34 "Finished codegen for target database_fingerprint"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/Users/fuyu/code/bs/database_fingerprint/cmake-build-debug/CMakeFiles --progress-num=12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38 "Finished codegen for target database_fingerprint"
 .PHONY : CMakeFiles/database_fingerprint.dir/codegen
 
 # clean rule for target.

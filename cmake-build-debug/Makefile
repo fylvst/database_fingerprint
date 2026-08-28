@@ -251,6 +251,54 @@ src/clf/commit_entry.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/src/clf/commit_entry.cpp.s
 .PHONY : src/clf/commit_entry.cpp.s
 
+src/clf/commit_fingerprint.o: src/clf/commit_fingerprint.cpp.o
+.PHONY : src/clf/commit_fingerprint.o
+
+# target to build an object file
+src/clf/commit_fingerprint.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/src/clf/commit_fingerprint.cpp.o
+.PHONY : src/clf/commit_fingerprint.cpp.o
+
+src/clf/commit_fingerprint.i: src/clf/commit_fingerprint.cpp.i
+.PHONY : src/clf/commit_fingerprint.i
+
+# target to preprocess a source file
+src/clf/commit_fingerprint.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/src/clf/commit_fingerprint.cpp.i
+.PHONY : src/clf/commit_fingerprint.cpp.i
+
+src/clf/commit_fingerprint.s: src/clf/commit_fingerprint.cpp.s
+.PHONY : src/clf/commit_fingerprint.s
+
+# target to generate assembly for a file
+src/clf/commit_fingerprint.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/src/clf/commit_fingerprint.cpp.s
+.PHONY : src/clf/commit_fingerprint.cpp.s
+
+src/clf/derive_indices.o: src/clf/derive_indices.cpp.o
+.PHONY : src/clf/derive_indices.o
+
+# target to build an object file
+src/clf/derive_indices.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/src/clf/derive_indices.cpp.o
+.PHONY : src/clf/derive_indices.cpp.o
+
+src/clf/derive_indices.i: src/clf/derive_indices.cpp.i
+.PHONY : src/clf/derive_indices.i
+
+# target to preprocess a source file
+src/clf/derive_indices.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/src/clf/derive_indices.cpp.i
+.PHONY : src/clf/derive_indices.cpp.i
+
+src/clf/derive_indices.s: src/clf/derive_indices.cpp.s
+.PHONY : src/clf/derive_indices.s
+
+# target to generate assembly for a file
+src/clf/derive_indices.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/src/clf/derive_indices.cpp.s
+.PHONY : src/clf/derive_indices.cpp.s
+
 src/clf/params.o: src/clf/params.cpp.o
 .PHONY : src/clf/params.o
 
@@ -511,6 +559,54 @@ tests/test_clf_commit_entry.s: tests/test_clf_commit_entry.cpp.s
 tests/test_clf_commit_entry.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_entry.cpp.s
 .PHONY : tests/test_clf_commit_entry.cpp.s
+
+tests/test_clf_commit_fingerprint.o: tests/test_clf_commit_fingerprint.cpp.o
+.PHONY : tests/test_clf_commit_fingerprint.o
+
+# target to build an object file
+tests/test_clf_commit_fingerprint.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_fingerprint.cpp.o
+.PHONY : tests/test_clf_commit_fingerprint.cpp.o
+
+tests/test_clf_commit_fingerprint.i: tests/test_clf_commit_fingerprint.cpp.i
+.PHONY : tests/test_clf_commit_fingerprint.i
+
+# target to preprocess a source file
+tests/test_clf_commit_fingerprint.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_fingerprint.cpp.i
+.PHONY : tests/test_clf_commit_fingerprint.cpp.i
+
+tests/test_clf_commit_fingerprint.s: tests/test_clf_commit_fingerprint.cpp.s
+.PHONY : tests/test_clf_commit_fingerprint.s
+
+# target to generate assembly for a file
+tests/test_clf_commit_fingerprint.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/tests/test_clf_commit_fingerprint.cpp.s
+.PHONY : tests/test_clf_commit_fingerprint.cpp.s
+
+tests/test_clf_derive_indices.o: tests/test_clf_derive_indices.cpp.o
+.PHONY : tests/test_clf_derive_indices.o
+
+# target to build an object file
+tests/test_clf_derive_indices.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/tests/test_clf_derive_indices.cpp.o
+.PHONY : tests/test_clf_derive_indices.cpp.o
+
+tests/test_clf_derive_indices.i: tests/test_clf_derive_indices.cpp.i
+.PHONY : tests/test_clf_derive_indices.i
+
+# target to preprocess a source file
+tests/test_clf_derive_indices.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/tests/test_clf_derive_indices.cpp.i
+.PHONY : tests/test_clf_derive_indices.cpp.i
+
+tests/test_clf_derive_indices.s: tests/test_clf_derive_indices.cpp.s
+.PHONY : tests/test_clf_derive_indices.s
+
+# target to generate assembly for a file
+tests/test_clf_derive_indices.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/database_fingerprint.dir/build.make CMakeFiles/database_fingerprint.dir/tests/test_clf_derive_indices.cpp.s
+.PHONY : tests/test_clf_derive_indices.cpp.s
 
 tests/test_clf_params.o: tests/test_clf_params.cpp.o
 .PHONY : tests/test_clf_params.o
@@ -895,6 +991,12 @@ help:
 	@echo "... src/clf/commit_entry.o"
 	@echo "... src/clf/commit_entry.i"
 	@echo "... src/clf/commit_entry.s"
+	@echo "... src/clf/commit_fingerprint.o"
+	@echo "... src/clf/commit_fingerprint.i"
+	@echo "... src/clf/commit_fingerprint.s"
+	@echo "... src/clf/derive_indices.o"
+	@echo "... src/clf/derive_indices.i"
+	@echo "... src/clf/derive_indices.s"
 	@echo "... src/clf/params.o"
 	@echo "... src/clf/params.i"
 	@echo "... src/clf/params.s"
@@ -925,6 +1027,12 @@ help:
 	@echo "... tests/test_clf_commit_entry.o"
 	@echo "... tests/test_clf_commit_entry.i"
 	@echo "... tests/test_clf_commit_entry.s"
+	@echo "... tests/test_clf_commit_fingerprint.o"
+	@echo "... tests/test_clf_commit_fingerprint.i"
+	@echo "... tests/test_clf_commit_fingerprint.s"
+	@echo "... tests/test_clf_derive_indices.o"
+	@echo "... tests/test_clf_derive_indices.i"
+	@echo "... tests/test_clf_derive_indices.s"
 	@echo "... tests/test_clf_params.o"
 	@echo "... tests/test_clf_params.i"
 	@echo "... tests/test_clf_params.s"

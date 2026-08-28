@@ -58,9 +58,11 @@ LIB_SRCS := \
     $(SRC_DIR)/fingerprint/fingerprint_extractor.cpp  \
     $(SRC_DIR)/privacy/LaplaceNoise.cpp              \
     $(SRC_DIR)/privacy/PrivacyBudgetManager.cpp       \
-    $(SRC_DIR)/clf/params.cpp                        \
-    $(SRC_DIR)/clf/setup.cpp                         \
-    $(SRC_DIR)/clf/commit_entry.cpp                  # M3: CLF.CommitEntry
+    $(SRC_DIR)/clf/params.cpp                          \
+    $(SRC_DIR)/clf/setup.cpp                           \
+    $(SRC_DIR)/clf/commit_entry.cpp                    \
+    $(SRC_DIR)/clf/commit_fingerprint.cpp              \
+    $(SRC_DIR)/clf/derive_indices.cpp
 
 # Test sources
 TEST_SRCS := \
@@ -75,7 +77,9 @@ TEST_SRCS := \
     $(TEST_DIR)/test_orrc_smoke.cpp      \
     $(TEST_DIR)/test_clf_params.cpp      \
     $(TEST_DIR)/test_clf_setup.cpp       \
-    $(TEST_DIR)/test_clf_commit_entry.cpp
+    $(TEST_DIR)/test_clf_commit_entry.cpp \
+    $(TEST_DIR)/test_clf_commit_fingerprint.cpp \
+    $(TEST_DIR)/test_clf_derive_indices.cpp
 
 # ============================================================================
 # Build directories and object files

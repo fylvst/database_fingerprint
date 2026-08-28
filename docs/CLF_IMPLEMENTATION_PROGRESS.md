@@ -804,14 +804,14 @@ void run_clf_e2e_tests() {
 | M1   | CLF 类型与参数推导     | ✅ 完成 | 329 / 270 | 170 / 150 | (pending commit) | 2026-07-19 | 116/116 测试通过；6 个 CLF 结构 + 5 个纯函数；K/p 与 FP 现有约定一致；ℓ₁ 实现 ORRC §2.2 公式 |
 | M2   | CLF.Setup              | ✅ 完成 | 235 / 130 | 240 / 150 | (pending commit) | 2026-07-26 | 124/124 测试通过；ORRC.Setup 复用 + L 个 Pedersen 生成元；SHAKE128 可复现变体 |
 | M3   | CLF.CommitEntry         | ✅ 完成 | 261 / 230 | 237 / 170 | (pending commit) | 2026-07-26 | 133/133 测试通过；确定性 θ 推导（HMAC-SHA256 + LSB-first bit 拆分）+ 复用 ORRC.commit + Schnorr 签名；EntryCommitment 扩展 owner-private `key` 字段以服务 M7 OpenFP |
-| M4   | CLF.CommitFingerprint   | ⬜ 未开始 | 0 / 200 | 0 / 200 | — | — | 等待 M2 ✅ |
-| M5   | CLF.DeriveIndices       | ⬜ 未开始 | 0 / 100 | 0 / 150 | — | — | 等待 M1 ✅ |
+| M4   | CLF.CommitFingerprint   | ✅ 完成 | 169 / 200 | 274 / 200 | (pending commit) | 2026-07-26 | 141/141 测试通过；Pedersen 向量承诺 com_{f_c} = ρ_c·gen + Σ f_c[l]·h_fp[l]；3 个公共 API（commit/verify/open）+ 加法同态测试；hiding/binding 由 ρ_c 均匀随机 + Ristretto255 DL 假设保证 |
+| M5   | CLF.DeriveIndices       | ✅ 完成 | 189 / 100 | 259 / 150 | (pending commit) | 2026-07-26 | 150/150 测试通过；HMAC-SHA256(Y, pk_i‖t_attr‖k‖"INDEX") 推导 K 个公开指纹位索引 l_k = u3_k mod L；4 输入参数校验（Y/K/L）；与 M3 "ORRC_SEED" 域分隔；10000 PK × K=4 → 128-bin 直方图均匀性（max/min < 2.0） |
 | M6   | VBE 子协议              | ⬜ 未开始 | 0 / 330 | 0 / 170 | — | — | 等待 M4 |
 | M7   | CLF.OpenFP              | ⬜ 未开始 | 0 / 230 | 0 / 170 | — | — | 等待 M3/M4/M5 |
 | M8   | ProveHiddenFP / Verify  | ⬜ 未开始 | 0 / 350 | 0 / 150 | — | — | 等待 M6/M7 |
 | M9   | CLF.Extract             | ⬜ 未开始 | 0 / 280 | 0 / 220 | — | — | 等待 M3/M5 |
 | M10  | 端到端集成              | ⬜ 未开始 | 0 / 30  | 0 / 300 | — | — | 等待 M8/M9 |
-| **合计** | — | **4 / 11** | **895 / 2380** | **858 / 2150** | — | — | **M0+M1+M2+M3 已交付 1753 行** |
+| **合计** | — | **5 / 11** | **1084 / 2380** | **1117 / 2150** | — | — | **M0+M1+M2+M3+M4+M5 已交付 2201 行** |
 
 状态图例：⬜ 未开始 / 🟨 进行中 / ✅ 完成 / ⚠️ 阻塞
 
@@ -968,6 +968,105 @@ void run_clf_e2e_tests() {
 - ✅ 不依赖未来代码：M3 仅依赖 M0（ORRC API：`commit`、`ver_commit`、`sign`、`ver`、`gen`、`Set`、`Scalar`、`Point`）+ M1（`CLFParams`、`EntryCommitment`、`clf_params_from_paper`）+ M2（`CLFPublicSetup`、`setup_from_seed`）+ 既有 OpenSSL 3；不引用 M4+ 任何符号
 - ✅ ≤ 500 行：新增 65 (commit_entry.h) + 196 (commit_entry.cpp) + 237 (test_clf_commit_entry.cpp) = **498 行**，严格满足 500 行预算
 
+### 4.5 M4 完成详情
+
+**交付清单**：
+1. `src/clf/commit_fingerprint.h` (57 行) — 3 个公共 API：
+   - `commit_fingerprint(pp, f_c, id_internal) → FingerprintCommitment`：构造 Pedersen 向量承诺
+   - `verify_fingerprint_commitment(pp, com) → bool`：owner 自检（重建 com_f 比对）
+   - `open_fingerprint_commitment(pp, com_f, f_c, rho_c) → bool`：第三方审计（重建 com_f' 与公布值比对）
+2. `src/clf/commit_fingerprint.cpp` (112 行) — 实现含：
+   - `rebuild_commitment`（内部辅助）：`com_f = ρ_c · orrc_set.gen + Σ_{l=0..L-1} f_c.get_bit(l) · h_fp[l]`，跳过 0 bit 以减少群加法次数
+   - `commit_fingerprint`：`ρ_c = orrc::Scalar::random()`（CSPRNG 均匀标量），调用 `rebuild_commitment` 构造 `com_f`，组装 `FingerprintCommitment{com_f, rho_c, f_c, id_internal}`
+   - `verify_fingerprint_commitment`：用 `com.f_c, com.rho_c` 重建 `expected = rebuild_commitment(...)`，返回 `expected == com.com_f`；对错误 `pp.h_fp` 形状返回 false（不抛异常）
+   - `open_fingerprint_commitment`：用 `f_c, rho_c` 重建 `expected`，返回 `expected == com_f`；同样返回 false 而非抛异常
+   - `h_fp_shape_ok`：校验 `pp.h_fp.size() == Fingerprint::LENGTH_BITS`（128），`commit_fingerprint` 在形状错误时抛 `std::invalid_argument`，`verify/open` 返回 false
+3. `tests/test_clf_commit_fingerprint.cpp` (274 行) — 8 个测试覆盖：
+   - `clf_commit_fingerprint_binding_distinct_fps`：spec 验收测试 #1 —— 不同 f_c（全 0 vs 全 1）→ 不同 com_f；相同 f_c 但不同 ρ_c 也产生不同 com_f（CSPRNG 随机化）
+   - `clf_commit_fingerprint_open_roundtrip`：spec 验收测试 #2 —— open_fingerprint_commitment 通过诚实打开 (com_f, f_c, ρ_c)；篡改 f_c（翻 1 bit）、篡改 ρ_c（加 1）、篡改 com_f（随机点）均失败
+   - `clf_commit_fingerprint_verify_self_check`：owner 自检通过；篡改 com_f / ρ_c / f_c 任一字段均失败
+   - `clf_commit_fingerprint_hiding_uniform`：spec hiding 测试 —— 100 次全 0 指纹承诺 + 100 次全 1 指纹承诺，共 200 个 com_f 互不相同（w.h.p.），说明 ρ_c 均匀随机化使 com_f 不确定性等价于均匀分布，无法从 com_f 推断 f_c
+   - `clf_commit_fingerprint_additive_homomorphism`：spec 验收测试 #3 —— Pedersen 线性：`commit(f1) + commit(f2) = (ρ1+ρ2)·gen + Σ (f1[l]+f2[l])·h_fp[l]`（bit 求和 ∈ {0,1,2}，逐位逐次加 h_fp[l]）
+   - `clf_commit_fingerprint_rejects_invalid_pp`：`pp.h_fp` 大小不为 128 时 `commit_fingerprint` 抛 `std::invalid_argument`，`verify/open` 返回 false；空 `h_fp` 同样被拒绝
+   - `clf_commit_fingerprint_minimal_params_roundtrip`：最小参数 (K=1, ℓ₁=1, ℓ₂=1, L=128) round-trip 通过
+   - `clf_commit_fingerprint_bit_by_bit_reconstruction`：仅设 bit 5 / bit 0 / bit 127 时 `com_f = ρ_c·gen + h_fp[l]`（手工重建并比对）
+4. `tests/test_runner.cpp` — 注册 `run_clf_commit_fingerprint_tests()` 在 main 第 12 节调用
+5. `CMakeLists.txt` — 新增 `src/clf/commit_fingerprint.cpp`、`src/clf/commit_fingerprint.h` 到 `database_fingerprint` 源列表、`tests/test_clf_commit_fingerprint.cpp` 到测试源列表
+6. `Makefile` — 新增 `src/clf/commit_fingerprint.cpp` 到 `LIB_SRCS`、`tests/test_clf_commit_fingerprint.cpp` 到 `TEST_SRCS`
+
+**关键设计决策**：
+- **`ρ_c` 选型**：spec 写 `ρ_c := rand_scalar()`，使用 `orrc::Scalar::random()`（libsodium CSPRNG 均匀采样于 Z_l）。Pedersen perfect hiding 归结于 ρ_c 的均匀性：对任意 f_c，`com_{f_c} = ρ_c·gen + (固定偏移)` 在 Ristretto255 群上均匀分布（DDH 假设）；binding 归结于 DL 假设：若对手能以两个不同 (f_c, ρ_c) 打开同一 com_f，则其解决了 DL 实例。Ristretto255 群阶为 2^252+...素数，DL 困难性由 curve25519 安全等级保证。
+- **bit 顺序**：`Fingerprint::get_bit(l)` 采用 MSB-first within each byte（types.h §Fingerprint），与 M3 `derive_theta` 的 LSB-first 抽取不同。这里直接复用 `Fingerprint::get_bit`，避免重新实现 bit 抽取；测试 `bit_by_bit_reconstruction` 验证 bit 0 / 5 / 127 的位被正确选中。
+- **`h_fp` 形状校验**：spec 要求 `pp.h_fp` 长度恰为 L=128。`commit_fingerprint` 在形状错误时抛 `std::invalid_argument`（强失败：owner 不应忽略参数错配），`verify/open` 在形状错误时返回 false（弱失败：第三方调用不应抛异常打断流程）。这与 M3 `verify_entry` 的"返回 bool 不抛异常"风格一致。
+- **加法同态测试**：spec 写"两指纹承诺之和等于'和指纹'承诺 + 盲化因子之和"。直接实现"和指纹"概念会引入新结构，故测试中用 `f1[l]+f2[l] ∈ {0,1,2}`（整数和，不是 XOR）逐位逐次加 `h_fp[l]`，等价于 Pedersen 线性：`commit(f1) + commit(f2) = (ρ1+ρ2)·gen + Σ (f1[l]+f2[l])·h_fp[l]`。该测试既验证 Pedersen 代数正确，又为 M9 Extract（多数投票恢复 f̂）的加法同态应用奠定基础。
+- **hiding 测试设计**：完美 hiding 在 DDH 假设下不可被计算性测试直接证伪（需要 DLP 求解器）。本 milestone 采用"统计 sanity check"：对两个差异最大的指纹（全 0 vs 全 1），各采样 100 个承诺，验证 200 个 com_f 互不相同（w.h.p.）。这至少排除了 com_f 退化为 f_c 的确定性函数的可能。完整 hiding 证明仍依赖论文 §8 Theorem 2 的归约论证。
+- **复用 M2 的 `h_fp`**：spec 要求 `com_{f_c} = ρ_c · pp.g + Σ f_c[l] · pp.h[l]`，其中 `pp.g` 即 ORRC `Set.gen`（`Point::base()`），`pp.h[l]` 即 M2 `CLFPublicSetup::h_fp[l]`。本 milestone 直接使用 `pp.orrc_set.gen` 与 `pp.h_fp`，不引入新生成元；与 ORRC `h_` 矩阵分离存储（M2 已用域分隔标签 `CLF_FP_H` vs `CLF_ORRC_H` 保证）。
+
+**构建验证**：
+- `make` → ✅ 编译 `src/clf/commit_fingerprint.cpp` + 链接 `build/test_fingerprint`（链接 `build/liborrc.a` + libsodium + OpenSSL）
+- `make test` → ✅ **141 / 141 测试通过**（M3 后 133 个 + 新增 8 个 CLF.CommitFingerprint 测试）
+- `cmake -S . -B cmake-build-debug` → ✅ 正确配置 orrc 静态库与 M4 源
+- `cmake --build cmake-build-debug --target database_fingerprint` → ✅ 编译 `commit_fingerprint.cpp` + `test_clf_commit_fingerprint.cpp` 并链接成功
+- `cmake --build cmake-build-debug --target benchmark` → ✅ 编译成功（M4 不影响 benchmark 目标）
+- `./cmake-build-debug/database_fingerprint` → ✅ 141/141 通过
+- 无 linter 错误
+
+**约束自检**：
+- ✅ 可单独 Commit：M4 改动仅新增 `src/clf/{commit_fingerprint.h, commit_fingerprint.cpp}`、`tests/test_clf_commit_fingerprint.cpp`，并增量更新 `CMakeLists.txt`、`Makefile`、`tests/test_runner.cpp`
+- ✅ 可单独测试：`test_clf_commit_fingerprint.cpp` 通过 `test_runner.cpp` 的 `run_clf_commit_fingerprint_tests()` 注册，可在 `make test` 下独立运行；既有 133 个测试全部仍通过
+- ✅ 不依赖未来代码：M4 仅依赖 M0（ORRC API：`Scalar::random`、`Point::operator+`、`operator*`、`to_bytes`、`Set::gen`）+ M1（`CLFPublicSetup`、`FingerprintCommitment`、`Fingerprint`）+ M2（`setup_from_seed`、`h_fp`）；不引用 M3（CommitEntry）、M5+ 任何符号
+- ✅ ≤ 500 行：新增 57 (commit_fingerprint.h) + 112 (commit_fingerprint.cpp) + 274 (test_clf_commit_fingerprint.cpp) = **443 行**，严格满足 500 行预算
+
+### 4.6 M5 完成详情
+
+**交付清单**：
+1. `src/clf/derive_indices.h` (46 行) — 1 个公共 API：
+   - `derive_indices(Y, pk_i, t_attr, K, L) → std::vector<int>`：HMAC-SHA256 PRF 推导 K 个公开指纹位索引 `{l_k}_{k=0..K-1}`，每个 `l_k ∈ [0, L-1]`
+2. `src/clf/derive_indices.cpp` (143 行) — 实现含：
+   - `write_be64 / write_be16`：与 M3 `commit_entry.cpp` 一致的大端编码（8B pk_i + 2B t_attr）
+   - `hmac_sha256_raw`：调用 OpenSSL `HMAC(EVP_sha256(), ...)`，失败抛 `std::runtime_error`；与 M3 `derive_raw_seed` 一致的 PRF 构造
+   - `read_u32_be`：取 HMAC 输出前 4 字节大端解码为 uint32_t，对应原 FP 的 `U3 = int.from_bytes(stream[8:12], 'big')`（algorithm_analysis §Line 7）
+   - `INDEX_TAG = "INDEX"`：域分隔标签，与 M3 `"ORRC_SEED"`、M7 `"SHAT"` 互斥；标签作为消息**后缀**（非前缀），避免与 `pk_i || t_attr || k` 固定宽度前缀编码产生歧义
+   - 消息格式：`uint64_be(pk_i) ‖ uint16_be(t_attr) ‖ uint8(k) ‖ "INDEX"`（共 8+2+1+5 = 16 字节）
+   - `l_k = u3_k mod L`：mod 运算对 L | 2^32 或近似均匀（L=128 时偏差 < 2^-32，可忽略）
+   - 入口校验：空 Y、K<1、L<1、K>255（单字节 k 编码会回绕）均抛 `std::invalid_argument`
+3. `tests/test_clf_derive_indices.cpp` (259 行) — 9 个测试覆盖：
+   - `clf_derive_indices_deterministic`：spec 验收测试 #1 —— 相同 (Y, pk, t, K, L) → 相同 `{l_k}`（5 次重复调用全相等）
+   - `clf_derive_indices_shape_and_range`：spec 验收测试 #2 —— `indices.size()==K`、每个 `l_k ∈ [0, L)`；L=1 退化为全 0
+   - `clf_derive_indices_input_dependent`：spec 验收测试 #3 —— 不同 Y / pk / t 产生两两互异的索引集
+   - `clf_derive_indices_uniform_distribution`：spec 验收测试 #4 —— 10000 个 PK × K=4 调用，128-bin 直方图 max/min < 2.0（真实均匀约 1.05；阈值 2.0 为裕量），验证 HMAC-SHA256 在 PRF 假设下的均匀性（VF_Print §6 Theorem 3）
+   - `clf_derive_indices_rejects_invalid_args`：空 Y / K<1 / L<1 / K>255 均抛 `std::invalid_argument`；K=255（单字节 k 上限）边界用例通过
+   - `clf_derive_indices_minimal_params`：K=1, L=8 最小实例 round-trip
+   - `clf_derive_indices_domain_separated_from_orrc_seed`：spec 验收测试 #5 —— `derive_indices`（"INDEX" 标签）与 M3 `derive_raw_seed`（"ORRC_SEED" 标签）即使 (Y, pk, t) 相同也产生互异的 HMAC 输出（w.h.p.），证明域分隔有效
+   - `clf_derive_indices_default_paper_params_no_self_collision`：K=5, L=128 单次调用内 ≥ K-1 个索引互异（生日界限 K^2/(2L)=25/256≈0.1 期望碰撞，故不强制全部互异）
+   - `clf_derive_indices_independent_across_calls`：两次不相关 (pk, t) 调用产生的索引集互异；k=0 起始索引几乎必然不同
+4. `tests/test_runner.cpp` — 注册 `run_clf_derive_indices_tests()` 在 main 第 13 节调用
+5. `CMakeLists.txt` — 新增 `src/clf/derive_indices.cpp`、`src/clf/derive_indices.h` 到 `database_fingerprint` 源列表、`tests/test_clf_derive_indices.cpp` 到测试源列表
+6. `Makefile` — 新增 `src/clf/derive_indices.cpp` 到 `LIB_SRCS`、`tests/test_clf_derive_indices.cpp` 到 `TEST_SRCS`
+
+**关键设计决策**：
+- **k 0-indexed vs FP 1-indexed**：原 FP `Algorithm 1` 用 `k ∈ [1, K]`（LSB 1-indexed）编码 `seed = Y ‖ pk ‖ t ‖ k`；CLF `derive_indices` 用 `k ∈ [0, K-1]`（0-indexed）以与 M6/M8 VBE×K 一一对应（一个 VBE 证明对应一个 k）。这仅是标签选择；HMAC 的 PRF 安全性不依赖 k 的具体编码，只要 (Y, pk, t, k) 全空间映射到 HMAC 输入空间即可。
+- **"INDEX" 标签作为后缀**：spec 写 `PRNG(Y ‖ PK_i ‖ t_attr ‖ k ‖ "INDEX")`，将标签放在消息末尾。这与 M3 `"ORRC_SEED"`（也作为后缀）保持一致。后缀而非前缀的好处：避免与 `pk_i || t_attr || k` 的固定宽度前缀编码产生前缀歧义——若把标签放前缀，`"INDEX" ‖ uint64(pk_i)` 与 `"INDEX" ‖ uint64(pk_i')` 仅在 pk_i ≠ pk_i' 时不同，但 HMAC 内部 SHA-256 处理整个消息，前缀歧义本无问题；这里采用后缀是为与 M3 对齐并简化审计阅读。
+- **u3 取前 4 字节大端**：spec 写 `取 seed_k 前 4 字节（大端）u3_k`。这复刻原 FP 的 `U3 = int.from_bytes(stream[8:12], 'big')` 约定（algorithm_analysis §Line 7）；前 4 字节而非后 4 字节避免与 SHA-256 内部 padding 字节相关。big-endian 是网络字节序，跨平台一致。
+- **mod L 偏差**：`l_k = u3_k mod L`，其中 `u3_k ∈ [0, 2^32)` 均匀（在 HMAC PRF 假设下）。当 L=128 = 2^7 时，`2^32 mod 128 = 0`，故 mod 运算完全均匀（无偏差）。对一般 L，偏差为 `(2^32 mod L) / 2^32 < 2^-31`（L < 2^31），可忽略。M5 不对 mod 偏差做拒绝采样——CLF 中 L=128 固定（Fingerprint::LENGTH_BITS），偏差严格为 0。
+- **K ≤ 255 防御性边界**：spec 编码 `uint8(k)` 要求 k ∈ [0, 255]。实际 K = ⌈log₂(Δ)⌉ + 1 ≤ ~30（对 Δ < 2^29），K ≤ 255 永远不会触发；但 `derive_indices` 仍校验以防调用方误传大 K 导致 k 静默回绕（k=0 与 k=256 产生相同索引，破坏确定性）。
+- **不依赖 M2 `CLFPublicSetup`**：spec 验收测试只传 (Y, pk, t, K, L) 五元组，不传 `CLFPublicSetup`。M5 仅依赖 OpenSSL HMAC（既有）+ M1 `CLFParams`（仅用于 K/L 默认值的引用，但本函数直接接 K/L 整数）—— 实际 M5 不引用任何 M0/M1/M2/M3/M4 符号，是 CLF 子模块中最独立的一个。这使得 M5 可在 M1 完成后立即启动（与 M2/M3/M4 并行）。
+
+**构建验证**：
+- `make` → ✅ 编译 `src/clf/derive_indices.cpp` + 链接 `build/test_fingerprint`（链接 `build/liborrc.a` + libsodium + OpenSSL）
+- `make test` → ✅ **150 / 150 测试通过**（M4 后 141 个 + 新增 9 个 CLF.DeriveIndices 测试）
+- `cmake -S . -B cmake-build-debug` → ✅ 正确配置或rc 静态库与 M5 源
+- `cmake --build cmake-build-debug --target database_fingerprint` → ✅ 编译 `derive_indices.cpp` + `test_clf_derive_indices.cpp` 并链接成功
+- `cmake --build cmake-build-debug --target benchmark` → ✅ 编译成功（M5 不影响 benchmark 目标）
+- `./cmake-build-debug/database_fingerprint` → ✅ 150/150 通过
+- 无 linter 错误
+
+**约束自检**：
+- ✅ 可单独 Commit：M5 改动仅新增 `src/clf/{derive_indices.h, derive_indices.cpp}`、`tests/test_clf_derive_indices.cpp`，并增量更新 `CMakeLists.txt`、`Makefile`、`tests/test_runner.cpp`
+- ✅ 可单独测试：`test_clf_derive_indices.cpp` 通过 `test_runner.cpp` 的 `run_clf_derive_indices_tests()` 注册，可在 `make test` 下独立运行；既有 141 个测试全部仍通过
+- ✅ 不依赖未来代码：M5 仅依赖 OpenSSL 3（HMAC-SHA256，既有依赖）+ 标准库；不引用 M0（ORRC）、M1（CLFParams 在头文件未被 derive_indices.h 引用）、M2（CLFPublicSetup）、M3（commit_entry）、M4（commit_fingerprint）、M6+ 任何符号；测试文件引入 M3 `commit_entry.h` 仅为 `derive_raw_seed` 域分隔对比，不影响 M5 实现的独立性
+- ✅ ≤ 500 行：新增 46 (derive_indices.h) + 143 (derive_indices.cpp) + 259 (test_clf_derive_indices.cpp) = **448 行**，严格满足 500 行预算
+
 ---
 
 ## 5. 关键技术决策
@@ -1090,9 +1189,9 @@ Lines: 80 + 120 = 200
 
 ## 8. 下一步行动
 
-1. **M0、M1、M2、M3 已完成**：ORRC vendored、libsodium 接入完成；CLF 类型与参数推导就绪；CLF.Setup（ORRC + L 个 Pedersen 生成元）就绪；CLF.CommitEntry（确定性 θ + ORRC.commit + Schnorr 签名）就绪。133/133 测试通过。
-2. **建议立即启动**：M4（CLF.CommitFingerprint — Pedersen 向量承诺）与 M5（CLF.DeriveIndices — 公开指纹位索引推导）可与 M7（CLF.OpenFP）并行启动。
-3. **关键路径**：M4 → M6 → M8 → M10 与 M5 → M7 是串行关键路径；M9（CLF.Extract）可并行启动。
+1. **M0、M1、M2、M3、M4、M5 已完成**：ORRC vendored、libsodium 接入完成；CLF 类型与参数推导就绪；CLF.Setup（ORRC + L 个 Pedersen 生成元）就绪；CLF.CommitEntry（确定性 θ + ORRC.commit + Schnorr 签名）就绪；CLF.CommitFingerprint（Pedersen 向量承诺）就绪；CLF.DeriveIndices（公开 K 个指纹位索引 HMAC-PRF 推导）就绪。150/150 测试通过。
+2. **建议立即启动**：M6（VBE 子协议 — 核心创新 ZKP）依赖 M4 已就绪，可立即开始；M7（CLF.OpenFP）依赖 M3/M4/M5 全部就绪，亦可立即启动；M9（CLF.Extract）依赖 M3/M5 全部就绪，可并行启动。
+3. **关键路径**：M4 → M6 → M8 → M10 与 M5 → M7 → M8 是串行关键路径；M9（CLF.Extract）可独立并行启动；M10 端到端需等 M8/M9 完成。
 
 ---
 
