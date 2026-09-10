@@ -33,6 +33,7 @@ target_include_directories(orrc PUBLIC
     ${CMAKE_SOURCE_DIR}/schemes/orrc/include
     ${SODIUM_INCLUDE_DIRS}
 )
+target_link_directories(orrc PUBLIC ${SODIUM_LIBRARY_DIRS})
 target_link_libraries(orrc PUBLIC ${SODIUM_LIBRARIES})
 
 add_library(ndss STATIC
