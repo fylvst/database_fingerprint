@@ -1,169 +1,111 @@
-cmake_minimum_required(VERSION 3.15)  # 修正版本号，CMake目前最高到3.x
-project(database_fingerprint)
+cmake_minimum_required(VERSION 3.15)
+project(database_fingerprint LANGUAGES CXX)
 
-# C++17 required for std::optional and structured bindings used by
-# src/privacy/PrivacyBudgetManager (Algorithm 3 / 4 SVT implementation).
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# 设置OpenSSL路径（你本机的安装位置）
-set(OPENSSL_ROOT_DIR "/opt/homebrew/opt/openssl@3")
-set(OPENSSL_INCLUDE_DIR "${OPENSSL_ROOT_DIR}/include")
-set(OPENSSL_LIBRARIES
-        "${OPENSSL_ROOT_DIR}/lib/libssl.dylib"
-        "${OPENSSL_ROOT_DIR}/lib/libcrypto.dylib"
-)
-
-# ============================================================================
-# M0: libsodium detection — required by vendored ORRC (Ristretto255 group
-# operations, SHA-512 Fiat-Shamir hash, CSPRNG). Mirrors the detection logic
-# in Cryptographic-Commitments-on-Anonymizable-Data/cpp_impl/CMakeLists.txt.
-# ============================================================================
+find_package(OpenSSL REQUIRED)
 find_package(PkgConfig QUIET)
 if(PkgConfig_FOUND)
     pkg_check_modules(SODIUM QUIET libsodium)
 endif()
-
 if(NOT SODIUM_FOUND)
-    # Homebrew fallback (Apple Silicon + Intel)
-    find_path(SODIUM_INCLUDE_DIR sodium.h
-        PATHS /opt/homebrew/include /usr/local/include /usr/include
-        PATH_SUFFIXES sodium)
-    find_library(SODIUM_LIBRARY NAMES sodium
-        PATHS /opt/homebrew/lib /usr/local/lib /usr/lib)
+    find_path(SODIUM_INCLUDE_DIR sodium.h PATH_SUFFIXES sodium)
+    find_library(SODIUM_LIBRARY NAMES sodium libsodium)
     if(SODIUM_INCLUDE_DIR AND SODIUM_LIBRARY)
         set(SODIUM_FOUND TRUE)
         set(SODIUM_INCLUDE_DIRS ${SODIUM_INCLUDE_DIR})
         set(SODIUM_LIBRARIES ${SODIUM_LIBRARY})
     endif()
 endif()
-
 if(NOT SODIUM_FOUND)
-    message(FATAL_ERROR "libsodium not found. Install with: brew install libsodium (macOS) or apt install libsodium-dev (Linux).")
+    message(FATAL_ERROR "libsodium not found; set CMAKE_PREFIX_PATH or SODIUM_INCLUDE_DIR/SODIUM_LIBRARY")
 endif()
 
-message(STATUS "Found libsodium: ${SODIUM_LIBRARIES}")
-message(STATUS "  include: ${SODIUM_INCLUDE_DIRS}")
-
-# 添加头文件搜索路径
-include_directories(src/crypto)
-include_directories(src/fingerprint)
-include_directories(src/privacy)
-include_directories(src/clf)  # M1: CLF headers
-include_directories(tests)
-include_directories(${OPENSSL_INCLUDE_DIR})  # 添加OpenSSL头文件路径
-include_directories(third_party/orrc/include)  # M0: ORRC headers
-
-# 添加库文件搜索路径
-link_directories(${OPENSSL_ROOT_DIR}/lib)
-
-# ============================================================================
-# M0: ORRC static library — vendored from
-# Cryptographic-Commitments-on-Anonymizable-Data/cpp_impl. Provides the
-# Ristretto255-based commitment / OpenLDP / ZKP primitives that CLF will
-# reuse. Only the library sources are vendored (main.cpp is a benchmark and
-# is excluded).
-# ============================================================================
+# Scheme libraries. Dependency direction: CLF -> NDSS + ORRC.
 add_library(orrc STATIC
-        third_party/orrc/src/scalar.cpp
-        third_party/orrc/src/point.cpp
-        third_party/orrc/src/crypto.cpp
-        third_party/orrc/src/commitscheme.cpp
+    schemes/orrc/src/scalar.cpp
+    schemes/orrc/src/point.cpp
+    schemes/orrc/src/crypto.cpp
+    schemes/orrc/src/commitscheme.cpp
 )
 target_include_directories(orrc PUBLIC
-        ${CMAKE_SOURCE_DIR}/third_party/orrc/include
-        ${SODIUM_INCLUDE_DIRS}
+    ${CMAKE_SOURCE_DIR}/schemes/orrc/include
+    ${SODIUM_INCLUDE_DIRS}
 )
 target_link_libraries(orrc PUBLIC ${SODIUM_LIBRARIES})
-if(APPLE)
-    target_link_libraries(orrc PUBLIC "-framework Security")
+
+add_library(ndss STATIC
+    schemes/ndss/crypto/crypto_utils.cpp
+    schemes/ndss/fingerprint/types.cpp
+    schemes/ndss/fingerprint/fingerprint_generator.cpp
+    schemes/ndss/fingerprint/fingerprint_inserter.cpp
+    schemes/ndss/fingerprint/fingerprint_extractor.cpp
+    schemes/ndss/privacy/LaplaceNoise.cpp
+    schemes/ndss/privacy/PrivacyBudgetManager.cpp
+)
+target_include_directories(ndss PUBLIC ${CMAKE_SOURCE_DIR}/schemes ${OPENSSL_INCLUDE_DIR})
+target_link_libraries(ndss PUBLIC ${OPENSSL_LIBRARIES})
+
+add_library(clf STATIC
+    schemes/clf/params.cpp
+    schemes/clf/setup.cpp
+    schemes/clf/commit_entry.cpp
+    schemes/clf/commit_fingerprint.cpp
+    schemes/clf/derive_indices.cpp
+    schemes/clf/hidden_fp.cpp
+    schemes/clf/open_fp.cpp
+    schemes/clf/extract.cpp
+)
+target_include_directories(clf PUBLIC ${CMAKE_SOURCE_DIR}/schemes ${OPENSSL_INCLUDE_DIR})
+target_link_libraries(clf PUBLIC ndss orrc ${OPENSSL_LIBRARIES})
+
+# Unit and protocol tests, grouped on disk by scheme.
+add_executable(database_fingerprint
+    tests/common/test_runner.cpp
+    tests/ndss/test_crypto.cpp
+    tests/ndss/test_types.cpp
+    tests/ndss/test_generator.cpp
+    tests/ndss/test_inserter.cpp
+    tests/ndss/test_extractor.cpp
+    tests/ndss/test_integration.cpp
+    tests/ndss/test_privacy_budget.cpp
+    tests/orrc/test_smoke.cpp
+    tests/clf/test_clf_params.cpp
+    tests/clf/test_clf_setup.cpp
+    tests/clf/test_clf_commit_entry.cpp
+    tests/clf/test_clf_commit_fingerprint.cpp
+    tests/clf/test_clf_derive_indices.cpp
+    tests/clf/test_clf_hidden_fp.cpp
+    tests/clf/test_clf_open_fp.cpp
+    tests/clf/test_clf_extract.cpp
+    tests/clf/test_clf_e2e.cpp
+)
+target_include_directories(database_fingerprint PRIVATE ${CMAKE_SOURCE_DIR}/tests/common)
+target_link_libraries(database_fingerprint PRIVATE clf ndss orrc)
+
+# Experiments are separate executables and are not part of the unit test run.
+add_executable(benchmark
+    experiments/ndss/benchmark.cpp
+    experiments/ndss/attacks.cpp
+    experiments/ndss/data_loader.cpp
+)
+target_include_directories(benchmark PRIVATE ${CMAKE_SOURCE_DIR}/experiments/ndss)
+target_link_libraries(benchmark PRIVATE ndss)
+if(WIN32)
+    target_link_libraries(benchmark PRIVATE psapi)
 endif()
 
-add_executable(database_fingerprint
-        src/crypto/crypto_utils.cpp
-        src/crypto/crypto_utils.h
-        src/fingerprint/fingerprint_extractor.cpp
-        src/fingerprint/fingerprint_extractor.h
-        src/fingerprint/fingerprint_generator.cpp
-        src/fingerprint/fingerprint_generator.h
-        src/fingerprint/fingerprint_inserter.cpp
-        src/fingerprint/fingerprint_inserter.h
-        src/fingerprint/types.cpp
-        src/fingerprint/types.h
-        src/privacy/LaplaceNoise.cpp
-        src/privacy/LaplaceNoise.h
-        src/privacy/PrivacyBudgetManager.cpp
-        src/privacy/PrivacyBudgetManager.h
-        src/clf/params.cpp     # M1: CLF parameter derivation
-        src/clf/params.h
-        src/clf/setup.cpp      # M2: CLF.Setup
-        src/clf/setup.h
-        src/clf/commit_entry.cpp # M3: CLF.CommitEntry
-        src/clf/commit_entry.h
-        src/clf/commit_fingerprint.cpp # M4: CLF.CommitFingerprint
-        src/clf/commit_fingerprint.h
-        src/clf/derive_indices.cpp # M5: CLF.DeriveIndices
-        src/clf/derive_indices.h
-        src/clf/types.h
-        tests/test_crypto.cpp
-        tests/test_extractor.cpp
-        tests/test_framework.h
-        tests/test_generator.cpp
-        tests/test_inserter.cpp
-        tests/test_integration.cpp
-        tests/test_orrc_smoke.cpp
-        tests/test_clf_params.cpp   # M1: CLF parameter tests
-        tests/test_clf_setup.cpp    # M2: CLF.Setup tests
-        tests/test_clf_commit_entry.cpp # M3: CLF.CommitEntry tests
-        tests/test_clf_commit_fingerprint.cpp # M4: CLF.CommitFingerprint tests
-        tests/test_clf_derive_indices.cpp # M5: CLF.DeriveIndices tests
-        tests/test_privacy_budget.cpp
-        tests/test_runner.cpp
-        tests/test_types.cpp
-)
+add_executable(clf_video_games_e2e experiments/clf/video_games_e2e.cpp)
+target_link_libraries(clf_video_games_e2e PRIVATE clf ndss orrc)
 
-# 链接OpenSSL库 + ORRC 静态库（M0）
-target_link_libraries(database_fingerprint
-        ${OPENSSL_LIBRARIES}
-        orrc
-)
+add_executable(ndss_video_games_metrics experiments/ndss/video_games_metrics.cpp)
+target_include_directories(ndss_video_games_metrics PRIVATE ${CMAKE_SOURCE_DIR}/experiments/common)
+target_link_libraries(ndss_video_games_metrics PRIVATE ndss)
 
-# ============================================================================
-# Benchmark target — performance experiments
-# ============================================================================
-add_executable(benchmark
-        src/crypto/crypto_utils.cpp
-        src/crypto/crypto_utils.h
-        src/fingerprint/fingerprint_extractor.cpp
-        src/fingerprint/fingerprint_extractor.h
-        src/fingerprint/fingerprint_generator.cpp
-        src/fingerprint/fingerprint_generator.h
-        src/fingerprint/fingerprint_inserter.cpp
-        src/fingerprint/fingerprint_inserter.h
-        src/fingerprint/types.cpp
-        src/fingerprint/types.h
-        src/privacy/LaplaceNoise.cpp
-        src/privacy/LaplaceNoise.h
-        src/privacy/PrivacyBudgetManager.cpp
-        src/privacy/PrivacyBudgetManager.h
-        bench/benchmark.cpp
-        bench/attacks.cpp
-        bench/attacks.h
-        bench/data_loader.cpp
-        bench/data_loader.h
-        bench/timer.h
-)
+add_executable(orrc_video_games_metrics experiments/orrc/video_games_metrics.cpp)
+target_include_directories(orrc_video_games_metrics PRIVATE ${CMAKE_SOURCE_DIR}/experiments/common)
+target_link_libraries(orrc_video_games_metrics PRIVATE clf orrc)
 
-target_link_libraries(benchmark
-        ${OPENSSL_LIBRARIES}
-        orrc
-)
-
-target_include_directories(benchmark PRIVATE
-        ${CMAKE_SOURCE_DIR}
-        ${CMAKE_SOURCE_DIR}/src/crypto
-        ${CMAKE_SOURCE_DIR}/src/fingerprint
-        ${CMAKE_SOURCE_DIR}/src/privacy
-        ${CMAKE_SOURCE_DIR}/bench
-        ${CMAKE_SOURCE_DIR}/tests
-)
+enable_testing()
+add_test(NAME database_fingerprint COMMAND database_fingerprint)

@@ -1,5 +1,7 @@
 # CLF 实现进度文档（Committed LDP Fingerprinting）
 
+> **修订优先级（2026-09-07）**：M6/M8 与 §5.4/§8 是当前有效规格；具体后端见 [CLF_HIDDEN_FP_CONSTRUCTION.md](CLF_HIDDEN_FP_CONSTRUCTION.md)。其余历史伪代码中的公开 b、固定证明拼装、性能估计和已证明安全性的表述不作为实施依据。
+
 > 本文档记录在 `database_fingerprint/` 已有 NDSS 2023 指纹方案实现的基础上，
 > 结合 `Cryptographic-Commitments-on-Anonymizable-Data/cpp_impl/` 的 ORRC C++ 实现与
 > `docs/VF_Print_Protocol_Design.md` 的融合方案设计，落地 **CLF（Committed LDP
@@ -10,7 +12,7 @@
 > - `docs/VF_Print_Protocol_Design.md` —— 融合方案 CLF 协议设计
 > - `Cryptographic-Commitments-on-Anonymizable-Data/docs/ORRC_IMPLEMENTATION.md` —— ORRC 算法规约（已实现）
 >
-> 所有 Milestone 均满足四条约束：**可单独 Commit / 可单独测试 / 不依赖未来代码 / 单 Milestone 新增代码 ≤ 500 行**。
+> 原工程规划提出四条约束（M6/M8 的行数与提交预算待具体构造后重估）：**可单独 Commit / 可单独测试 / 不依赖未来代码 / 单 Milestone 新增代码 ≤ 500 行**。
 
 ---
 
@@ -22,7 +24,7 @@
 |------|------|------|------|
 | NDSS 2023 Fingerprinting（Alg 1/2/3/4） | `database_fingerprint/src/{crypto,fingerprint,privacy}/` | 已实现 | OpenSSL 3，C++17，单测齐全 |
 | ORRC（Setup/Commit/Open/OpenLDP + 4 个 ZKP 子协议 + Schnorr 签名） | `Cryptographic-Commitments-on-Anonymizable-Data/cpp_impl/` | 已实现 | libsodium + Ristretto255，C++17，静态库 `liborrc.a` |
-| CLF 融合协议 | 待实现 | **0%** | 本文档拆解 |
+| CLF 融合协议 | `schemes/clf/` | **M0–M10 已实现** | 2026-09-09：完整生成、验证、提取、攻击与指控闭环完成，173/173 测试通过 |
 
 ### 1.2 CLF 协议原语清单（来自 `VF_Print_Protocol_Design.md` §2）
 
@@ -39,8 +41,7 @@ f̂                      ← CLF.Extract(Y, {c^{i,t}, t_mask^{i,t}}, R̄, {pos^{
 外加一个全新子协议（核心创新）：
 
 ```
-π_VBE  ← ProveVBE(pp, com_{f_c}, l_k, b, f_c, ρ_c)
-b_ok   ← VerVBE(pp, com_{f_c}, l_k, b, π_VBE)
+R_select(com_f, indices; f, rho, b)  // M8 内部隐藏关系，不公开 b
 ```
 
 ### 1.3 拆解原则
@@ -62,13 +63,13 @@ b_ok   ← VerVBE(pp, com_{f_c}, l_k, b, π_VBE)
 | **M3** | CLF.CommitEntry（确定性 θ） | `src/clf/commit_entry.{h,cpp}`；θ 由 Y 推导，复用 `ORRC.commit` | ~400 | M2 | `test_clf_commit_entry.cpp` |
 | **M4** | CLF.CommitFingerprint（Pedersen 向量承诺） | `src/clf/commit_fingerprint.{h,cpp}`；`com_{f_c} = ρ·g + Σ f_c[l]·h_fp[l]` | ~400 | M2 | `test_clf_commit_fingerprint.cpp` |
 | **M5** | CLF.DeriveIndices | `src/clf/derive_indices.{h,cpp}`；公开 `{l_k}` 推导 | ~250 | M1 | `test_clf_derive_indices.cpp` |
-| **M6** | VBE 子协议（核心创新） | `src/clf/vbe.{h,cpp}`；`prove_vbe`/`verify_vbe` | ~500 | M4 | `test_clf_vbe.cpp` |
+| **M6** | 隐藏取位关系（联合证明内部） | v1 联合证明的取位、bitness 与共享承诺约束 | ~500 | M4 | `test_clf_vbe.cpp` |
 | **M7** | CLF.OpenFP（包装 ORRC.OpenLDP） | `src/clf/open_fp.{h,cpp}`；θ̂ 隐藏 + 调用 `ORRC.openldp` | ~400 | M3, M4, M5 | `test_clf_open_fp.cpp` |
-| **M8** | ProveHiddenFP / VerifyHiddenFP | `src/clf/hidden_fp.{h,cpp}`；VBE×K + γ/ŝ 一致性 + ORRC 主体 | ~500 | M6, M7 | `test_clf_hidden_fp.cpp` |
+| **M8** | ProveHiddenFP / VerifyHiddenFP | `src/clf/hidden_fp.{h,cpp}`；隐藏取位与 ORRC 打开关系的联合证明 | ~500 | M6, M7 | `test_clf_hidden_fp.cpp` |
 | **M9** | CLF.Extract（不需原始库的指纹提取） | `src/clf/extract.{h,cpp}`；用已承诺 `t_mask` 恢复 | ~500 | M3, M5 | `test_clf_extract.cpp` |
 | **M10** | 端到端集成 | `tests/test_clf_e2e.cpp`；多 SP 泄露→溯源全链路 | ~350 | M8, M9 | `test_clf_e2e.cpp` |
 
-**总计**：~4350 行，11 个独立提交。
+**原估计**：~4350 行，11 个独立提交；M6/M8 修订后不再承诺该成本，v1 已给出证明大小，代码与耗时仍待实现测量。
 
 ### 2.1 依赖关系图
 
@@ -443,84 +444,36 @@ for (uint64_t pk = 0; pk < 10000; ++pk)
 
 ---
 
-### Milestone 6 — VBE 子协议（Vector Bit Extraction ZKP，核心创新）
+### Milestone 6 — 隐藏取位关系（VBE，2026-09-07 修订）
 
-**目标**：实现论文 §4.2 的 VBE：给定 Pedersen 向量承诺 `com_{f_c}` 与公开索引 `l_k`，证明 `b = f_c[l_k]` 而不泄露 `f_c` 的其他位。
+**状态**：隐藏取位、bitness 和共享见证已在 `hidden_fp.cpp` 中实现并通过真实群测试；作为联合证明内部模块完成，不再建立独立公开 b 的 API。正式安全证明仍待补充。本节与 M8 是当前有效规格，替代原公开 `b` 的 VBE 方案；其余章节中旧类型及成本估计只作历史规划参考。
 
-**证明语句**：
-```
-公开输入: (com_{f_c}, l_k, b ∈ {0,1})
-见证:    (ρ_c, f_c[0..L-1])
-关系:
-  com_{f_c} = ρ_c·gen + Σ_{l=0..L-1} f_c[l]·h_fp[l]
-  ∧ f_c[l_k] = b
-```
+**目标**：证明选中的指纹位与指纹承诺一致，同时连选中的位也不向 SP 泄露。
 
-**交付内容**：
-
-`src/clf/vbe.h`：
-```cpp
-namespace clf {
-
-struct VBEProof {
-    // OR-Schnorr 风格：两个分支对应 b=0 / b=1
-    orrc::ZeroKnowledgeProofA branch;   // 复用 ORRC.prove_pi_a 数据结构
-    // 内部约束：com_rest = com_{f_c} - b·h_fp[l_k]
-};
-
-VBEProof prove_vbe(const CLFPublicSetup& pp,
-                    const orrc::Point& com_f,
-                    int l_k, int b,
-                    const Fingerprint& f_c,
-                    const orrc::Scalar& rho_c);
-
-bool verify_vbe(const CLFPublicSetup& pp,
-                 const orrc::Point& com_f,
-                 int l_k, int b,
-                 const VBEProof& proof);
-}
+```text
+公开输入：pp, com_f, indices = [l_0, ..., l_(K-1)]
+秘密见证：f ∈ {0,1}^L, rho ∈ Z_q, b ∈ {0,1}^K
+R_select:
+    com_f = rho·G + Σ_l f[l]·h_fp[l]
+    对所有 k：b[k] = f[indices[k]]
 ```
 
-`src/clf/vbe.cpp`：核心思路：
-1. **去掉 l_k 位后的承诺**：`com_rest = com_f - b·h_fp[l_k] = ρ·gen + Σ_{l≠l_k} f_c[l]·h_fp[l]`。
-2. **OR-Schnorr 两分支**（复用 `orrc::prove_pi_a` 框架）：
-   - 分支 0（b=0）：`com_rest = com_f`，需要证明 `com_f` 是 `(ρ, {f_c[l]})` 关于 `(gen, {h_fp[l]})` 的线性组合且 `f_c[l_k]=0`。
-   - 分支 1（b=1）：`com_rest = com_f - h_fp[l_k]`，相应地 `f_c[l_k]=1`。
-3. **挑战哈希 preimage** 包含 `(gen, h_fp[l_k], com_f, com_rest, b)`，遵循 ORRC `make_prehash` 风格。
-4. `verify_vbe`：调用 `orrc::verify_pi_a` 验证两分支挑战和与方程。
+这里的 `b` 是 M8 联合证明内部的秘密变量，不是验证接口参数，也不是可从证明中恢复的“声明值”。必须约束全部 f[l] 的 bitness，且重复索引必须引用同一 f[l]。
 
-**约束验证**：
-- ✅ 单独 Commit：仅 `vbe.{h,cpp}`。
-- ✅ 单独测试：completeness（honest passes）、soundness（篡改 b 失败）、ZK（同一 com_f 对 b=0 / b=1 各做一次证明，第三方无法区分）。
-- ✅ 不依赖未来代码：依赖 M0/M1/M2/M4（Pedersen 承诺来自 M4）。
-- ✅ ≤ 500 行：头 ~80，实现 ~250，测试 ~170 ≈ 500 行。
+**实现边界**：
+- VBE 是联合关系中的逻辑子关系，不预设独立 `VBEProof`、`verify_vbe(..., int b, ...)` 或 K 份可独立验证的证明。
+- M6 的 b 必须与 M8 中构造 gamma 的 b 为同一见证变量。若后端拆分证明，需给出隐藏承诺及相等性证明的具体组合构造与安全论证；仅使用相同挑战哈希不等于绑定了见证。
+- 不预设复用 `ZeroKnowledgeProofA`。原 ORRC 证明类型不能仅换 prehash 就自动证明新的多见证关系。
+- M4 的指纹向量承诺及群运算可以保留。新增群元素、证明格式和复杂度由具体后端决定，撤回“两个分支、固定少量群元素、≤500 行即可实现”的保证。
 
-**验收测试**：
-```cpp
-Fingerprint f; /* 随机 */
-int l = 7;
-int b = f.get_bit(l);
+**设计验收**：公开输入不含 b/f/rho；定义 bitness、索引范围、长度检查；明确见证如何与 M8 共享。完成这些仅表示规格完成，不表示零知识性或可靠性已证明。
 
-auto com = clf::commit_fingerprint(pp, f, "ID");
-auto proof = clf::prove_vbe(pp, com.com_f, l, b, f, com.rho_c);
-ASSERT_TRUE(clf::verify_vbe(pp, com.com_f, l, b, proof));
-
-// 篡改 b 应失败
-int b_wrong = 1 - b;
-ASSERT_FALSE(clf::verify_vbe(pp, com.com_f, l, b_wrong, proof));
-
-// ZK：随机 f2 使 f2[l] == 1-b，证明应当不同但都能验证通过对应分支
-Fingerprint f2; f2.set_bit(l, 1 - b);
-auto com2 = clf::commit_fingerprint(pp, f2, "ID2");
-auto proof2 = clf::prove_vbe(pp, com2.com_f, l, 1-b, f2, com2.rho_c);
-ASSERT_TRUE(clf::verify_vbe(pp, com2.com_f, l, 1-b, proof2));
-```
+**后续实现验收**：诚实关系成立；错误取位、非 bit 系数、越界索引与重复索引不一致被拒绝。恶意证明测试不能只依赖 prover 入口断言。ZK 需要针对公开 transcript 的模拟论证，不能由两份合法证明都通过推出。
 
 ---
-
 ### Milestone 7 — CLF.OpenFP（包装 ORRC.OpenLDP）
 
-**目标**：实现 `clf::open_fp`：构造隐藏的 `θ̂ = (ŝ, t̂)`，其中 `ŝ` 由 Y 推导、`t̂[k] = f_c[l_k]`，调用 `ORRC.openldp` 产出 `(m̂, vec_h, vec_y_p, π̂_orrc)`。本 Milestone 暂不输出 `pi_vbe`，留占位字段供 M8 填充。
+**状态（2026-09-09）**：✅ 已完成并接入 M8。`clf::open_fp` 构造隐藏的 `θ̂ = (ŝ, t̂)`，其中 `ŝ` 由 Y 通过 `SHAT` 域分隔 HMAC 推导、`t̂[k] = f_c[l_k]`；内部调用 `ORRC.openldp` 计算 `m̂` 并自检，最终输出 M8 的公开语句、联合证明和可信发布摘要。旧的 `pi_orrc + pi_vbe` 占位输出不再作为 SP 验证接口。
 
 **交付内容**：
 
@@ -528,18 +481,22 @@ ASSERT_TRUE(clf::verify_vbe(pp, com2.com_f, l, 1-b, proof2));
 ```cpp
 namespace clf {
 
-// Owner 用：构造 θ̂ 并执行 ORRC.openldp
-OpenFPResult open_fp(const CLFPublicSetup& pp,
-                      const orrc::Scalar& key,        // 来自 commit_entry
-                      const orrc::Commit& c,
-                      const std::vector<uint8_t>& Y,
-                      uint64_t pk_i, uint16_t t_attr,
-                      const FingerprintCommitment& fp_com);
+std::vector<uint8_t> derive_s_hat(const CLFParams& params,
+                                  const std::vector<uint8_t>& Y,
+                                  uint64_t pk_i, uint16_t t_attr);
 
-// 公开辅助：第三方可独立重算 {l_k}
-std::vector<int> derive_indices_for_entry(const CLFParams& params,
-                                            const std::vector<uint8_t>& Y,
-                                            uint64_t pk_i, uint16_t t_attr);
+struct OpenFPArtifacts {
+    HiddenFPStatement statement;
+    HiddenFPProofV1 proof;
+    HiddenFPExpectedRelease release;
+};
+
+OpenFPArtifacts open_fp(const CLFPublicSetup& pp,
+                        const std::vector<uint8_t>& Y,
+                        const orrc::Point& owner_pk,
+                        const EntryCommitment& entry,
+                        const FingerprintCommitment& fingerprint,
+                        const HiddenFPContext& context);
 }
 ```
 
@@ -548,117 +505,115 @@ std::vector<int> derive_indices_for_entry(const CLFParams& params,
 - `ŝ = derive_raw_seed(Y, pk_i, t_attr, "SHAT")` 截前 ℓ₁ bit。
 - `t̂[k] = f_c.get_bit(l_k)` for `k ∈ [0, ℓ₂)`。
 - 构造 `hat_theta = {ŝ_bytes, t̂_bytes}`，调用 `orrc::openldp(pp.orrc_set, key, c, hat_theta)`。
-- 返回 `OpenFPResult{hat_m, vec_h, vec_y_p, pi_orrc, {}, {}}`（pi_vbe / γ / ŝ 一致性留空，由 M8 填充）。
+- 使用 M3 的 `entry.key` 和 `entry.c` 调用 `orrc::openldp`，并在 Owner 侧用完整 `θ̂` 自检 ORRC 输出。
+- 组装不含 Y、key、ŝ、t̂、f_c、ρ_c 的 `HiddenFPStatement`，调用 `prove_hidden_fp_v1`。
+- 返回 `OpenFPArtifacts{statement, proof, release}`；`release` 必须经独立认证渠道交给验证者。
 
 **约束验证**：
-- ✅ 单独 Commit：仅 `open_fp.{h,cpp}`。
-- ✅ 单独测试：`test_clf_open_fp.cpp` 验证：
-  1. 直接以 θ̂ 调用 `orrc::openldp` 与通过 `open_fp` 调用结果一致。
-  2. `orrc::ver_openldp(set, c, hat_m, vec_h, vec_y_p, pi_orrc, hat_theta)` 返回 true。
-  3. 不同 f_c → 不同 m̂ 路径分布（path 1 主导）。
-- ✅ 不依赖未来代码：M3（EntryCommitment）、M4（FingerprintCommitment）、M5（DeriveIndices）已就绪。
-- ✅ ≤ 500 行：头 ~50，实现 ~180，测试 ~170 ≈ 400 行。
+- ✅ `test_clf_open_fp.cpp` 精确验证 `SHAT` 编码及 LSB-first 拆位。
+- ✅ K=1/K=5 端到端生成，并由 `verify_fp` 验证联合证明和可信摘要。
+- ✅ 根据 `ŝ == s` 验证直通分支 `m̂=m`，否则验证扰动分支 `m̂=t_mask XOR t̂`。
+- ✅ 拒绝错误上下文派生状态、错误 ORRC key、错误指纹承诺 opening 和错误 Owner 公钥。
+- ⚠️ 当前联合关系仍把 `ŝ` 当秘密见证，但不在证明内验证 `ŝ = HMAC_Y(..., "SHAT")`；这与 Y 不公开的设计边界一致，需要另行定义可验证 PRF 或可信 Owner 行为假设。
 
 **验收测试**：
 ```cpp
 auto ec = clf::commit_entry(pp, Y, sk_O, pk_O, 1234, 5, m);
 auto fc = clf::commit_fingerprint(pp, f_c, "ID_c");
-auto open = clf::open_fp(pp, ec.c/*用其密钥*/, Y, 1234, 5, fc);
-
-// 手工复算
-auto idx = clf::derive_indices(Y, 1234, 5, K, L);
-// ŝ by raw seed
-auto raw = clf::derive_raw_seed(Y, 1234, 5 /* + "SHAT" */);
-// t̂ = {f_c.get_bit(idx[k]) for k}
-auto hat_theta = /* 手工组装 */;
-
-orrc::OpenLDPResult ref = orrc::openldp(pp.orrc_set, ec_key, ec.c, hat_theta);
-ASSERT_EQ(open.hat_m, ref.hat_m);
-ASSERT_TRUE(orrc::ver_openldp(pp.orrc_set, ec.c, open.hat_m,
-                                open.vec_h, open.vec_y_p, open.pi_orrc, hat_theta));
+clf::HiddenFPContext ctx{1, "params-v1", "dataset-v1", "SP-c", "batch-1", 1234, 5};
+auto open = clf::open_fp(pp, Y, pk_O, ec, fc, ctx);
+ASSERT_TRUE(clf::verify_fp(open.release, open.statement, open.proof));
 ```
 
 ---
 
-### Milestone 8 — ProveHiddenFP / VerifyHiddenFP（完整 ZKP 总装）
+### Milestone 8 — HiddenFP 联合证明（2026-09-07 修订）
 
-**目标**：组装 VBE×K + γ 一致性 + ŝ 一致性 + ORRC.OpenLDP 主体证明，对外暴露 `clf::prove_hidden_fp` / `clf::verify_hidden_fp`，实现 SP 在不知 `f_c` 的情况下验证三件事：① 数据来自有效承诺；② 扰动满足 ε-LDP；③ 扰动与 `com_{f_c}` 一致。
+**状态**：[v1 构造](CLF_HIDDEN_FP_CONSTRUCTION.md)的真实群后端、Proof 编解码、ORRC/签名前置校验和外部可信发布摘要核对已实现，并已接入 M7 生成、M9 提取及 M10 完整测试链路；完整 C++ 测试 173/173 通过。完整安全定理与认证记录传输/存储仍未完成。
 
-**交付内容**：
+#### M8.1 输入与信任边界
 
-`src/clf/hidden_fp.h`：
-```cpp
-namespace clf {
-
-struct HiddenFPProof {
-    orrc::ZeroKnowledgeProofOpenLDP         pi_orrc;
-    std::vector<VBEProof>                    pi_vbe;       // 长度 K
-    orrc::ZeroKnowledgeProofA               pi_gamma;     // γ 一致性
-    orrc::ZeroKnowledgeProofA               pi_shat;      // ŝ 一致性
-    std::vector<orrc::Point>                 vec_h;
-    std::vector<orrc::Point>                 vec_y_p;
-};
-
-HiddenFPProof prove_hidden_fp(const CLFPublicSetup& pp,
-                                const orrc::Commit& c,
-                                const std::vector<uint8_t>& m_hat,
-                                const orrc::Scalar& key,
-                                const std::vector<uint8_t>& Y,
-                                uint64_t pk_i, uint16_t t_attr,
-                                const FingerprintCommitment& fp_com);
-
-bool verify_hidden_fp(const CLFPublicSetup& pp,
-                       const orrc::Commit& c,
-                       const std::vector<uint8_t>& m_hat,
-                       const orrc::Point& com_f,
-                       const std::vector<int>& l_indices,
-                       const HiddenFPProof& proof);
-
-// 便捷封装
-bool verify_fp(const CLFPublicSetup& pp,
-                 const orrc::Commit& c,
-                 const orrc::Point& com_f,
-                 const std::vector<uint8_t>& m_hat,
-                 const std::vector<int>& l_indices,
-                 const HiddenFPProof& proof);
-}
+```text
+公开语句 X = (ctx, pp, pk_O, c, pi_star, sig, com_f, m_hat, indices)
+秘密见证 W = (x, f, rho, s_hat, b)
+ctx = (协议版本, 参数集标识, 数据集版本, SP 标识, 发布批次, PK_i, t_attr)
 ```
 
-`src/clf/hidden_fp.cpp`：
-1. **Part 1: VBE×K**：对每个 `k ∈ [0, K)`，`pi_vbe[k] = prove_vbe(pp, com_f, l_k, t̂[k], f_c, ρ_c)`。
-2. **Part 2: γ 一致性**：`γ = Σ_k h_[t̂[k]][k]`（ORRC `h_`），用 `orrc::prove_pi_a` 框架证明 `γ` 是 `t̂[k]` 对应 `h_` 基点的线性组合。`pi_gamma = prove_pi_a(gen, γ, {h_[0][k]_agg, h_[1][k]_agg}, ...)`。
-3. **Part 3: ŝ 一致性**：`α1 = Σ_j g_[ŝ[j]][j]`，类似用 `prove_pi_a`。
-4. **Part 4: ORRC 主体**：复用 `open_fp` 中的 `pi_orcc`。
-5. `verify_hidden_fp`：
-   - 对每个 k 调用 `verify_vbe(pp, com_f, l_k, m_hat[k] ? ...)` —— 注意 `t̂[k]` 是从 `pi_orrc` 中"声明值"恢复（OpenLDP 的输出隐含 `t̂`）。
-   - 验证 `pi_gamma` 与 `pi_shat`。
-   - 调用 `orrc::verify_openldp(...)` 验证主体。
+- `x` 是 M3 保存的 ORRC 私钥；`f/rho` 来自 M4；`s_hat` 由 Owner 的 SHAT 派生；`b[k]=f[indices[k]]`。
+- SP 只接收 X 和联合证明，不接收 Y、x、s、t_mask、f、rho、s_hat、b，也不能收到包含这些字段的 Owner 内部结构。现有 `EntryCommitment` / `FingerprintCommitment` 是内部状态，不能整体序列化发送。
+- SP 必须将 ctx、参数及 `com_f` 与预期发布记录核对；哈希绑定上下文不自动证明 SP 身份或收件事实。需要事先认证 `(ctx, com_f, c)` 的关联；M3 现有只对 c 的签名不足以认证该关联。
+- indices 是公开标签，须校验长度 K 和范围 [0,L)。本关系不证明它们来自某个 Y。
 
-**约束验证**：
-- ✅ 单独 Commit：仅 `hidden_fp.{h,cpp}`。
-- ✅ 单独测试：completeness（honest passes）、soundness（篡改 m̂、com_f、l_k 任一者失败）、ZK（多个 f_c 对同一 com_f 在 OR-Schnorr 模拟下不可区分）。
-- ✅ 不依赖未来代码：依赖 M6/M7。
-- ✅ ≤ 500 行：头 ~100，实现 ~250，测试 ~150 ≈ 500 行。
+#### M8.2 联合关系
 
-**验收测试**：
-```cpp
-auto proof = clf::prove_hidden_fp(pp, ec.c, open.hat_m, key, Y, 1234, 5, fc);
-ASSERT_TRUE(clf::verify_hidden_fp(pp, ec.c, open.hat_m, fc.com_f, idx, proof));
+以下使用 Ristretto255 加法记号，与 vendored ORRC 的 `ver_openldp` 聚合方式对齐。所有输入点需合法，所有形状需匹配，固定 `ell2=K`。
 
-// 篡改 m̂
-auto bad = open.hat_m; bad[0] ^= 1;
-ASSERT_FALSE(clf::verify_hidden_fp(pp, ec.c, bad, fc.com_f, idx, proof));
+公开计算：
 
-// 篡改 com_f
-orrc::Point fake_com = orrc::Point::random();
-ASSERT_FALSE(clf::verify_hidden_fp(pp, ec.c, open.hat_m, fake_com, idx, proof));
+```text
+G      = pp.orrc_set.gen
+A1     = Σ_j c.a1[j]
+A2     = Σ_k c.a2[k]
+alpha2 = Σ_k pp.orrc_set.f_[m_hat[k]][k]
+beta   = Σ_k (m_hat[k] == 0 ? c.b0[k] : c.b1[k])
 ```
+
+秘密关系内计算（不直接公开）：
+
+```text
+alpha1 = Σ_j pp.orrc_set.g_[s_hat[j]][j]
+gamma  = Σ_k pp.orrc_set.h_[b[k]][k]
+
+R_HiddenFP(X,W):
+    x ∈ Z_q 且 c.pk = x·G
+    f ∈ {0,1}^L，b ∈ {0,1}^K，s_hat ∈ {0,1}^ell1
+    com_f = rho·G + Σ_l f[l]·h_fp[l]
+    对所有 k：b[k] = f[indices[k]]
+    且以下两个分支之一成立：
+      保留分支：A1 = x·alpha1 且 A2 = x·alpha2
+      扰动分支：A1 ≠ x·alpha1 且 beta = x·gamma
+```
+
+`m_hat` 是公开 K-bit 串，在计算前检查 bitness。这里的同一个 x 必须贯穿公钥和分支方程，同一个 b 必须贯穿取位与 gamma。分支选择也应隐藏。不等式必须由后端可靠地约束，不能省略或用 prover 自检替代。
+
+公开前置验证为 `ORRC.VerCommit(c, pi_star)=1`、Owner 对 c 的签名有效，以及上述上下文登记核对。联合证明把取位关系与 ORRC 的打开关系放在同一语句内，不需要从旧 `pi_orrc` 中“恢复 t_hat”。
+
+**防泄露要求**：不能以公开 alpha1/gamma 替代公开种子；当 K 或 ell1 较小时，未盲化聚合点可能被枚举候选位串识别。若后端需要辅助承诺，必须盲化并证明其与隐藏见证一致。旧 `vec_h/vec_y_p/pi_orrc` 是否可安全复用须分析完整 transcript，不能默认发送。
+
+#### M8.3 抽象接口与验证顺序
+
+```text
+proof ← ProveHiddenFP(X, W)
+accept ← VerifyFP(expected_context, X, proof)
+
+VerifyFP:
+    检查版本、参数、长度、bitness、索引与点编码
+    核对 expected_context 及认证发布记录中的承诺关联
+    验证 pi_star 与 Owner 签名
+    验证针对完整 X 的 R_HiddenFP 联合零知识知识证明
+```
+
+接口是语义规格，不是新后端已实现的声明。证明后端必须说明挑战/语句绑定方式；使用 Fiat–Shamir 时，域标签及完整规范编码 X 均应纳入 transcript。不能直接把现有 `verify_openldp` 当作隐藏参数验证器，也不再固定 `HiddenFPProof = pi_orrc + pi_vbe + pi_gamma + pi_shat`。
+
+#### M8.4 证明范围与待解决安全问题
+
+1. **本关系证明生成关系一致性，不独自证明 epsilon-LDP**。当前没有约束 Y 的采样、SHAT/索引派生或指纹 ID 筛选。即使证明 PRF 求值正确，也不证明 Owner 诚实随机选密钥且未进行筛选。
+2. **第一阶段 PoC 模型**：Owner 诚实采样并按协议派生，SP 可观察公开索引并修改收到的数据；多 SP 联合观察必须另行分析共享掩码、共享分支和指纹差分。PRF 替换至多支持计算性隐私论证，不能直接宣称信息论 epsilon-LDP。
+3. **完整隐私定义待补**：明确邻接关系、公开高位与主键是否视为固定信息、单次/多次发布以及全部证明和元数据的联合视图。证明 ZK 只限制证明增加的泄露，不会自动隐藏输出自身泄露的指纹信息。
+4. **恶意 Owner 模型待补**：需决定独立随机贡献/可验证随机来源及筛选限制，再相应修改关系。当前不能声称防栽赃、分布不可操纵或 SP 收件不可抵赖。
+5. **审计待补**：公开掩码的真实性必须关联到原承诺；事后由 Owner 对任意掩码签名不足以证明该关联。公开共享掩码对其他 SP 指纹的影响也需分析。
+
+#### M8.5 验收与实现准入
+
+- 先给出具体后端及对上述关系的编码，说明知识可靠性、零知识性、隐藏分支、不等式与跨子关系见证绑定。
+- 测试覆盖诚实输入、篡改输出/承诺/索引/上下文、跨 SP/条目拼接、错误秘密位、非 bit 见证、错误分支及非法编码；替换产生相同语义关系的等价值不应被错误要求必然拒绝。
+- SP 集成测试仅持有公开输入与证明；检查日志与序列化不含秘密字段。此检查不能替代 ZK 证明。
+- 建立单条目证明大小、证明时间、验证时间基线后，再确定实现行数与性能预算。v1 格式已在构造文档固定，按实际实现新增类型，不沿用旧占位结构。
 
 ---
-
 ### Milestone 9 — CLF.Extract（不需原始库的指纹提取）
 
-**目标**：实现 `clf::extract` —— 仅依赖公开承诺 `c^{i,t}`（含 `t_mask^{i,t}`，可由 owner 在审计阶段打开或预先公布其哈希）与泄露库 R̄，通过多数投票恢复 `f̂`。这是融合方案相对原 Algorithm 2 的工程级改进（不再需要原始 R 比对）。
+**状态（2026-09-09）**：✅ 已完成。`clf::extract` 仅依赖审计阶段打开的 `θ=(s,t_mask)`、Owner 密钥 Y 与泄露库 R̄，通过多数投票恢复 `f̂`，不需要原始 R。`t_mask` 不是公开承诺 `c` 的字段；当前实现由 Owner 提供 opening，并用 Y 对 `(PK_i,t_attr)` 重新派生 θ 进行一致性核对。
 
 **交付内容**：
 
@@ -666,30 +621,24 @@ ASSERT_FALSE(clf::verify_hidden_fp(pp, ec.c, open.hat_m, fake_com, idx, proof));
 ```cpp
 namespace clf {
 
-struct ExtractState {
-    std::vector<int> c0;   // 长度 L
-    std::vector<int> c1;
-    int num_positions_processed;
+struct ExtractEntry {
+    uint64_t primary_key;
+    uint16_t attribute;
+    std::vector<uint8_t> s;
+    std::vector<uint8_t> t_mask;
 };
 
-ExtractState extract_init(int L);
+struct CLFExtractionResult {
+    Fingerprint extracted_fp;
+    std::vector<int> c0, c1;
+    std::vector<int> uncovered_indices, tied_indices;
+    int num_entries_processed, num_positions_processed;
+};
 
-// 单条 (i, t_attr) 投票
-void extract_vote(ExtractState& st,
-                   const CLFPublicSetup& pp,
-                   const std::vector<uint8_t>& Y,
-                   uint64_t pk_i, uint16_t t_attr,
-                   const std::vector<uint8_t>& t_mask,  // 已打开的 ORRC θ 的 t 分量
-                   int32_t leaked_attr_value);
-
-// 多数投票 → 指纹
-Fingerprint extract_finalize(const ExtractState& st);
-
-// 一站式
-Fingerprint extract(const CLFPublicSetup& pp,
-                     const std::vector<uint8_t>& Y,
-                     const std::vector<EntryCommitment>& entries,  // 含 t_mask
-                     const RelationalDatabase& leaked_db);
+CLFExtractionResult extract(const CLFPublicSetup& pp,
+                            const std::vector<uint8_t>& Y,
+                            const std::vector<ExtractEntry>& entries,
+                            const RelationalDatabase& leaked_db);
 
 // 与 FingerprintExtractor::identify_traitor 接口一致
 std::pair<int, int> identify_traitor(const Fingerprint& f_hat,
@@ -699,13 +648,16 @@ std::pair<int, int> identify_traitor(const Fingerprint& f_hat,
 ```
 
 `src/clf/extract.cpp`：
-- 对每条 (i, t_attr)：
+- 按显式 `(primary_key, attribute)` 将审计 opening 与泄露行匹配；拒绝重复主键与重复审计位置。
+- 对每条匹配且非 NULL、允许指纹的属性：
+  - 重算 `θ = derive_theta(pp.params,Y,PK_i,t_attr)` 并核对 `(s,t_mask)`。
+  - 重算 `ŝ = derive_s_hat(...)`；若 `s == ŝ`，这是直通分支，不投票。
   - `idx = derive_indices(Y, PK_i, t_attr, K, L)`
   - 对每个 k：
-    - `r̄_bit = (leaked_attr_value >> (k-1)) & 1`  // 1-indexed LSB
+    - `r̄_bit = (leaked_attr_value >> k) & 1`，其中 k 为 0-indexed
     - `recovered = r̄_bit ^ t_mask[k]`
     - `c0[idx[k]] += (recovered == 0)`，`c1[idx[k]] += (recovered == 1)`
-- 多数投票：`f̂[l] = (c1[l] > c0[l]) ? 1 : 0`
+- 多数投票：`f̂[l] = (c1[l] > c0[l]) ? 1 : 0`；无覆盖与平票均回退为 0，并分别记录索引。
 - `identify_traitor`：复用既有 `FingerprintExtractor::identify_traitor` 的算法。
 
 **关键差异（与 FP Algorithm 2）**：
@@ -713,52 +665,44 @@ std::pair<int, int> identify_traitor(const Fingerprint& f_hat,
 - 恢复公式：`f_c[l_k] ≈ r̄_bit ⊕ t_mask[k]`（无需 `r^i_{t,k}`）。
 
 **约束验证**：
-- ✅ 单独 Commit：仅 `extract.{h,cpp}`。
-- ✅ 单独测试：
-  1. 无攻击下：`extract(...)` 与 `FingerprintExtractor::extract(...)` 在相同设置下输出相同 `f̂`。
-  2. 随机翻转攻击 30%：仍能恢复 ≥ L/2 + D 位。
-  3. 不需原始库（参数只传 `leaked_db` + `t_mask`，无 `original_db`）。
-- ✅ 不依赖未来代码：依赖 M3（EntryCommitment 含 t_mask）、M5（derive_indices）。
-- ✅ ≤ 500 行：头 ~80，实现 ~200，测试 ~220 ≈ 500 行。
+- ✅ 无攻击时恢复 128/128 位，并验证直通分支不计票。
+- ✅ 20% 位翻转和 50% subset 场景均恢复至少 120/128 位。
+- ✅ 明确报告无覆盖和平票位置，确定性回退为 0。
+- ✅ 拒绝错误 θ opening、重复审计位置和重复泄露主键。
+- ✅ `identify_traitor` 复用现有阈值逻辑；接口不接收原始数据库。
 
 **验收测试**：
 ```cpp
-// 1. 无攻击场景
-auto entries = /* commit_entry for each (i, t) */;
-Fingerprint f_hat = clf::extract(pp, Y, entries, fingerprinted_db);
-ASSERT_GE(f_hat.bit_matches(f_c), L - 4);  // 允许少数位投票偏差
-
-// 2. 攻击对比
-RelationalDatabase attacked = random_flip(fingerprinted_db, 0.30);
-Fingerprint f_hat2 = clf::extract(pp, Y, entries, attacked);
-ASSERT_GE(f_hat2.bit_matches(f_c), L - 20);  // 多数投票鲁棒
-
-// 3. 不依赖原始库（编译期）
-static_assert(!std::is_invocable_v<clf::extract_t, ...>);  // 简化为注释
+std::vector<clf::ExtractEntry> openings;
+openings.push_back(clf::make_extract_entry(pk_i, t_attr, entry));
+auto result = clf::extract(pp, Y, openings, leaked_db);
+ASSERT_GE(result.extracted_fp.bit_matches(f_c), 120);
+ASSERT_TRUE(result.uncovered_indices.empty());
 ```
 
 ---
 
 ### Milestone 10 — 端到端集成测试
 
-**目标**：将 M0–M9 串联成完整协议流水线，覆盖 VF_Print §7 全部 5 个阶段：Setup → CommitEntry → CommitFingerprint → OpenFP/VerifyFP → Extract → Identify。
+**状态（2026-09-09）**：✅ 已完成。M0–M9 已串联成完整协议流水线，覆盖 Setup → CommitEntry → CommitFingerprint → OpenFP/VerifyFP → Extract → Identify。
 
 **交付内容**：
 
 `tests/test_clf_e2e.cpp`：单文件多场景，包括：
-1. **单 SP 正常流程**：完整跑通 setup → commit entries → commit fp → open → verify → "leak" → extract → identify（应正确指认 SP）。
-2. **多 SP 场景**：C=5 个 SP，每个 SP 各自 OpenFP，泄露其中一个的拷贝，应只指控该 SP。
-3. **Subset 攻击**：泄露库仅含 70% 行，应仍能提取并指控。
-4. **Random flipping 攻击**：30% 位翻转，应仍能指控。
-5. **Non-repudiation 检查**：审计员用 `open_fingerprint_commitment` 打开 `com_{f_{c*}}` + 验签通过。
+1. **单 SP 正常流程**：目标 SP 的 96 条记录完整执行 commit → open → verify → leak → extract → identify。
+2. **多 SP 场景**：C=5 个 SP 均生成并验证独立 OpenFP 发布，目标泄露库只指控 SP-3。
+3. **Subset 攻击**：泄露库仅保留 70% 行，仍正确指控。
+4. **Random flipping 攻击**：确定性翻转 30% 低位，仍正确指控。
+5. **Non-repudiation 检查**：验证全部 Entry 签名、θ 重派生及目标指纹承诺 opening。
 
 `tests/test_runner.cpp`：在 main 中追加 `run_clf_e2e_tests();`。
 
 **约束验证**：
-- ✅ 单独 Commit：仅测试文件 + runner 注册。
-- ✅ 单独测试：本身就是测试文件。
-- ✅ 不依赖未来代码：使用 M0–M9 全部公开 API。
-- ✅ ≤ 500 行：测试 ~300 + runner 更新 ~30 ≈ 330 行。
+- ✅ 96 条目标记录均生成和验证真实 HiddenFP 联合证明。
+- ✅ 5 个 SP 的 `com_f` 和 OpenFP 公开语句相互隔离。
+- ✅ 正常、70% subset、30% 位翻转三种泄露均超过 D 并只指控 SP-3。
+- ✅ 审计阶段验证指纹承诺 opening、Entry 签名及 θ opening。
+- ⚠️ `HiddenFPExpectedRelease` 的认证传输/存储仍属于应用层未交付项；测试使用可信内存对象模拟该渠道。
 
 **验收测试**：
 ```cpp
@@ -803,17 +747,17 @@ void run_clf_e2e_tests() {
 | M0   | Vendor ORRC + 构建系统 | ✅ 完成 | 70 / 80 | 211 / 120 | (pending commit) | 2026-07-19 | 107/107 测试通过；ORRC vendored 至 third_party/orrc/；libsodium + orrc 静态库接入 CMake & Make |
 | M1   | CLF 类型与参数推导     | ✅ 完成 | 329 / 270 | 170 / 150 | (pending commit) | 2026-07-19 | 116/116 测试通过；6 个 CLF 结构 + 5 个纯函数；K/p 与 FP 现有约定一致；ℓ₁ 实现 ORRC §2.2 公式 |
 | M2   | CLF.Setup              | ✅ 完成 | 235 / 130 | 240 / 150 | (pending commit) | 2026-07-26 | 124/124 测试通过；ORRC.Setup 复用 + L 个 Pedersen 生成元；SHAKE128 可复现变体 |
-| M3   | CLF.CommitEntry         | ✅ 完成 | 261 / 230 | 237 / 170 | (pending commit) | 2026-07-26 | 133/133 测试通过；确定性 θ 推导（HMAC-SHA256 + LSB-first bit 拆分）+ 复用 ORRC.commit + Schnorr 签名；EntryCommitment 扩展 owner-private `key` 字段以服务 M7 OpenFP |
+| M3   | CLF.CommitEntry         | ✅ 完成 | 262 / 230 | 237 / 170 | (pending commit) | 2026-07-26 | 133/133 测试通过；确定性 θ 推导（HMAC-SHA256 + LSB-first bit 拆分）+ 复用 ORRC.commit + Schnorr 签名；EntryCommitment 扩展 owner-private `key` 字段以服务 M7 OpenFP |
 | M4   | CLF.CommitFingerprint   | ✅ 完成 | 169 / 200 | 274 / 200 | (pending commit) | 2026-07-26 | 141/141 测试通过；Pedersen 向量承诺 com_{f_c} = ρ_c·gen + Σ f_c[l]·h_fp[l]；3 个公共 API（commit/verify/open）+ 加法同态测试；hiding/binding 由 ρ_c 均匀随机 + Ristretto255 DL 假设保证 |
 | M5   | CLF.DeriveIndices       | ✅ 完成 | 189 / 100 | 259 / 150 | (pending commit) | 2026-07-26 | 150/150 测试通过；HMAC-SHA256(Y, pk_i‖t_attr‖k‖"INDEX") 推导 K 个公开指纹位索引 l_k = u3_k mod L；4 输入参数校验（Y/K/L）；与 M3 "ORRC_SEED" 域分隔；10000 PK × K=4 → 128-bin 直方图均匀性（max/min < 2.0） |
-| M6   | VBE 子协议              | ⬜ 未开始 | 0 / 330 | 0 / 170 | — | — | 等待 M4 |
-| M7   | CLF.OpenFP              | ⬜ 未开始 | 0 / 230 | 0 / 170 | — | — | 等待 M3/M4/M5 |
-| M8   | ProveHiddenFP / Verify  | ⬜ 未开始 | 0 / 350 | 0 / 150 | — | — | 等待 M6/M7 |
-| M9   | CLF.Extract             | ⬜ 未开始 | 0 / 280 | 0 / 220 | — | — | 等待 M3/M5 |
-| M10  | 端到端集成              | ⬜ 未开始 | 0 / 30  | 0 / 300 | — | — | 等待 M8/M9 |
-| **合计** | — | **5 / 11** | **1084 / 2380** | **1117 / 2150** | — | — | **M0+M1+M2+M3+M4+M5 已交付 2201 行** |
+| M6   | 隐藏取位（并入联合证明） | ✅ 完成 | 计入 M8 | 计入 M8 | (pending commit) | 2026-09-08 | 真实群取位、bitness、重复索引和共享见证测试通过 |
+| M7   | CLF.OpenFP              | ✅ 完成 | 152 / 重估 | 112 / 重估 | (pending commit) | 2026-09-09 | SHAT 派生、索引取位、ORRC 自检、HiddenFP 证明与可信摘要端到端接入；164/164 测试通过 |
+| M8   | ProveHiddenFP / Verify | ✅ 完成并接入 M7 | 481 / 重估 | 248 / 重估 | (pending commit) | 2026-09-09 | Proof 编解码、ORRC/签名校验、可信摘要核对及 M7 生成链路完成 |
+| M9   | CLF.Extract             | ✅ 完成 | 219 / 重估 | 132 / 重估 | (pending commit) | 2026-09-09 | 仅扰动分支投票、显式位置匹配、subset/翻转、无覆盖/平票处理；169/169 测试通过 |
+| M10  | 端到端集成              | ✅ 完成 | 0 / 30  | 159 / 300 | (pending commit) | 2026-09-09 | 96 条真实证明；5 SP、70% subset、30% 位翻转及审计闭环；173/173 测试通过 |
+| **合计** | — | **11 / 11 完成** | **1917（表内记录）** | **2042（表内记录）** | — | — | M6 实现计入 M8，M10 仅增加集成测试与 runner 注册 |
 
-状态图例：⬜ 未开始 / 🟨 进行中 / ✅ 完成 / ⚠️ 阻塞
+状态图例：⬜ 运行时代码未开始 / 🟨 进行中 / ✅ 完成 / ⚠️ 阻塞。M6/M8 共享实现计入 M8 行；独立 Python 代数检查不计入 C++ 测试行数。历史测试总行数按表内记录重算为 1391（此前合计有误），加本次 248 得 1639。
 
 ### 4.1 M0 完成详情
 
@@ -995,11 +939,11 @@ void run_clf_e2e_tests() {
 6. `Makefile` — 新增 `src/clf/commit_fingerprint.cpp` 到 `LIB_SRCS`、`tests/test_clf_commit_fingerprint.cpp` 到 `TEST_SRCS`
 
 **关键设计决策**：
-- **`ρ_c` 选型**：spec 写 `ρ_c := rand_scalar()`，使用 `orrc::Scalar::random()`（libsodium CSPRNG 均匀采样于 Z_l）。Pedersen perfect hiding 归结于 ρ_c 的均匀性：对任意 f_c，`com_{f_c} = ρ_c·gen + (固定偏移)` 在 Ristretto255 群上均匀分布（DDH 假设）；binding 归结于 DL 假设：若对手能以两个不同 (f_c, ρ_c) 打开同一 com_f，则其解决了 DL 实例。Ristretto255 群阶为 2^252+...素数，DL 困难性由 curve25519 安全等级保证。
+- **`ρ_c` 选型**：spec 写 `ρ_c := rand_scalar()`，使用 `orrc::Scalar::random()`（libsodium CSPRNG 均匀采样于 Z_l）。Pedersen perfect hiding 归结于 ρ_c 的均匀性：对任意 f_c，`com_{f_c} = ρ_c·gen + (固定偏移)` 在 Ristretto255 群上均匀分布（均匀盲化带来信息论 hiding，无需 DDH）；binding 归结于 DL 假设：若对手能以两个不同 (f_c, ρ_c) 打开同一 com_f，则其解决了 DL 实例。Ristretto255 群阶为 2^252+...素数，DL 困难性由 curve25519 安全等级保证。
 - **bit 顺序**：`Fingerprint::get_bit(l)` 采用 MSB-first within each byte（types.h §Fingerprint），与 M3 `derive_theta` 的 LSB-first 抽取不同。这里直接复用 `Fingerprint::get_bit`，避免重新实现 bit 抽取；测试 `bit_by_bit_reconstruction` 验证 bit 0 / 5 / 127 的位被正确选中。
 - **`h_fp` 形状校验**：spec 要求 `pp.h_fp` 长度恰为 L=128。`commit_fingerprint` 在形状错误时抛 `std::invalid_argument`（强失败：owner 不应忽略参数错配），`verify/open` 在形状错误时返回 false（弱失败：第三方调用不应抛异常打断流程）。这与 M3 `verify_entry` 的"返回 bool 不抛异常"风格一致。
 - **加法同态测试**：spec 写"两指纹承诺之和等于'和指纹'承诺 + 盲化因子之和"。直接实现"和指纹"概念会引入新结构，故测试中用 `f1[l]+f2[l] ∈ {0,1,2}`（整数和，不是 XOR）逐位逐次加 `h_fp[l]`，等价于 Pedersen 线性：`commit(f1) + commit(f2) = (ρ1+ρ2)·gen + Σ (f1[l]+f2[l])·h_fp[l]`。该测试既验证 Pedersen 代数正确，又为 M9 Extract（多数投票恢复 f̂）的加法同态应用奠定基础。
-- **hiding 测试设计**：完美 hiding 在 DDH 假设下不可被计算性测试直接证伪（需要 DLP 求解器）。本 milestone 采用"统计 sanity check"：对两个差异最大的指纹（全 0 vs 全 1），各采样 100 个承诺，验证 200 个 com_f 互不相同（w.h.p.）。这至少排除了 com_f 退化为 f_c 的确定性函数的可能。完整 hiding 证明仍依赖论文 §8 Theorem 2 的归约论证。
+- **hiding 测试设计**：Pedersen 完美 hiding 来自均匀盲化，不依赖 DDH；有限统计测试不能证明该性质。本 milestone 采用"统计 sanity check"：对两个差异最大的指纹（全 0 vs 全 1），各采样 100 个承诺，验证 200 个 com_f 互不相同（w.h.p.）。这至少排除了 com_f 退化为 f_c 的确定性函数的可能。完整 hiding 证明仍依赖论文 §8 Theorem 2 的归约论证。
 - **复用 M2 的 `h_fp`**：spec 要求 `com_{f_c} = ρ_c · pp.g + Σ f_c[l] · pp.h[l]`，其中 `pp.g` 即 ORRC `Set.gen`（`Point::base()`），`pp.h[l]` 即 M2 `CLFPublicSetup::h_fp[l]`。本 milestone 直接使用 `pp.orrc_set.gen` 与 `pp.h_fp`，不引入新生成元；与 ORRC `h_` 矩阵分离存储（M2 已用域分隔标签 `CLF_FP_H` vs `CLF_ORRC_H` 保证）。
 
 **构建验证**：
@@ -1125,20 +1069,16 @@ database_fingerprint/
 - CLF 类型优先复用既有 `Fingerprint`、`RelationalDatabase`、`FingerprintParams`，不重复定义。
 - Pedersen 生成元 `h_fp` 与 ORRC 内部 `h_` **不共享**（不同用途：前者承诺指纹，后者承诺扰动 t），分别存储。
 
-### 5.4 VBE 复用策略
+### 5.4 VBE 复用策略（修订）
 
-VBE 的核心是"从 Pedersen 向量承诺中取一位"，结构上等价于 2 路 OR-Schnorr：
-- 直接复用 `orrc::prove_pi_a` / `orrc::verify_pi_a` 的数据结构 `ZeroKnowledgeProofA`。
-- 自定义 prehash 输入（包含 `l_k`、`com_f`、`b`），保证 Fiat-Shamir 挑战与 ORRC 主体证明相互独立。
-- 不引入新群运算原语，复用 `orrc::Scalar`、`orrc::Point` 全部算子。
-
+以 M6/M8 的隐藏联合关系为准。保留现有群运算和指纹承诺；不预设复用 `ZeroKnowledgeProofA`，不使用公开 b 的 `verify_vbe` 接口。具体后端已选为 Pedersen 标量承诺、共享响应 Schnorr 方程与乘法证明，详见 [v1 构造](CLF_HIDDEN_FP_CONSTRUCTION.md)。重复索引直接复用 f_l，群等式共享变量响应，乘法门通过同一组承诺绑定。
 ### 5.5 提取阶段 `t_mask` 的来源
 
 `VF_Print_Protocol_Design.md` §3.7 的 `Extract` 假设 owner 在审计阶段公开 `t_mask^{i,t}`（ORRC θ 的 t 分量）。两种工程方案：
 1. **预存并签名**：`EntryCommitment` 内部存 `t_mask`（owner 私有），审计时由 owner 显式公布并签名（推荐，M3 已在 `EntryCommitment` 中预留字段）。
 2. **Merkle 根公布**：在 CommitEntry 阶段计算 `H(t_mask)` 并公开 Merkle 根，审计时公布 `t_mask` 与 Merkle 证明。
 
-本拆解默认采用方案 1，因其更简单且对验证者友好。
+Owner 内部提取可直接使用保存的掩码；对外审计暂不采用上述任一方案作为已完成保证。事后签名不能证明掩码与原 ORRC 承诺一致，Merkle 根也必须与原承诺建立一致性关系；详见 M8.4。
 
 ---
 
@@ -1148,10 +1088,10 @@ VBE 的核心是"从 Pedersen 向量承诺中取一位"，结构上等价于 2 �
 |------|------|----------|
 | libsodium 与 OpenSSL 同时使用导致链接冲突 | M0 阻塞 | 测试 `sodium_init()` 与 `OPENSSL_init_ssl()` 共存；两库符号无冲突（已验证） |
 | Ristretto255 与现有 `Fingerprint` 128-bit 不匹配 | M1 类型设计 | `Fingerprint` 继续以 16 字节存储；CLF 内部将 `f_c[l]` 按 bit 取出做 Pedersen 系数 |
-| VBE 证明在边界情形（`b=0` 且 `f_c[l_k]=1`）退化 | M6 soundness | 在 `prove_vbe` 入口断言 `b == f_c.get_bit(l_k)`；测试覆盖两分支 |
-| ORRC `OpenLDP` 对确定性 θ̂ 的安全性（论文假设验证者随机选 θ̂） | M7 / M8 安全论证 | 融合方案在 `VF_Print §6 Theorem 3` 给出归约：PRF(Y) 对不知 Y 的 SP 与随机 oracle 不可区分；工程上通过 HMAC-SHA256 实现 PRF |
+| 隐藏取位或跨子关系见证不一致 | M6/M8 可靠性 | 按修订联合关系构造，不能用 prover 入口断言替代恶意证明者模型 |
+| Owner 同时控制两份种子，及多 SP 共享掩码 | LDP 与归属安全 | 按 M8.4 重建安全模型；HMAC 实现和统计测试不能替代证明 |
 | 多 SP 场景下 `com_{f_c}` 不可区分 | M10 多 SP 测试 | 不同 SP 使用不同 `ID_internal`，`f_c` 不同；Pedersen hiding 保证 `com_{f_c}` 不可区分 |
-| 单 MS 超过 500 行 | 全局 | M6 / M8 / M9 接近上限；若实际行数超限，将 VBE 验证逻辑或测试拆分为姊妹文件（不增加 MS 数量） |
+| M6/M8 基线证明较大 | 数据库分发成本 | v1 的 L=128 单条目证明约 40–47 KB；先测真实群效率，再决定压缩，不能沿用旧少量额外群运算估计 |
 
 ---
 
@@ -1187,15 +1127,16 @@ Lines: 80 + 120 = 200
 
 ---
 
-## 8. 下一步行动
+## 8. 下一步行动（2026-09-08 更新）
 
-1. **M0、M1、M2、M3、M4、M5 已完成**：ORRC vendored、libsodium 接入完成；CLF 类型与参数推导就绪；CLF.Setup（ORRC + L 个 Pedersen 生成元）就绪；CLF.CommitEntry（确定性 θ + ORRC.commit + Schnorr 签名）就绪；CLF.CommitFingerprint（Pedersen 向量承诺）就绪；CLF.DeriveIndices（公开 K 个指纹位索引 HMAC-PRF 推导）就绪。150/150 测试通过。
-2. **建议立即启动**：M6（VBE 子协议 — 核心创新 ZKP）依赖 M4 已就绪，可立即开始；M7（CLF.OpenFP）依赖 M3/M4/M5 全部就绪，亦可立即启动；M9（CLF.Extract）依赖 M3/M5 全部就绪，可并行启动。
-3. **关键路径**：M4 → M6 → M8 → M10 与 M5 → M7 → M8 是串行关键路径；M9（CLF.Extract）可独立并行启动；M10 端到端需等 M8/M9 完成。
+1. **已完成**：M0–M10，包括 M8 真实 Ristretto255 后端、M7 OpenFP、M9 无需原始库的提取，以及单/多 SP、subset、位翻转和审计闭环；完整 C++ 测试 173/173 通过。M6 并入联合证明，不提供公开 b 的独立验证接口。
+2. **实现记录**：[构造文档 §10](CLF_HIDDEN_FP_CONSTRUCTION.md#10-真实群实现与验证记录2026-09-08)记录接口、环境、构建命令和单条目测量。K=1 的证明 40064 字节，生成约 85 ms、完整验证约 110 ms（单次测量）。旧 benchmark 目标在 Windows 上受既有 macOS 头文件限制，未通过。
+3. **下一步工作**：实现认证发布记录与收件凭据的传输/存储，补充批量吞吐测量、完整安全归约及独立密码学审查。
+4. **真实数据实验**：[`Video_Games_5` 端到端报告](CLF_VIDEO_GAMES_E2E_REPORT.md)扫描 497,577 条 JSONL 记录后固定抽样 96 条，逐条生成并验证 HiddenFP 证明；正常/70% subset/30% bit-flip 分别匹配 128/128/102 位，均正确指控 SP-3。中间产物保存在 `results/clf_video_games_5_e2e/`。
+4. **已知证明边界**：M7 已按 `SHAT` HMAC 派生 s_hat，但当前 HiddenFP 后端接收 s_hat 作为见证，不证明其 HMAC 派生正确。若安全目标要求对恶意 Owner 强制该派生，需要新增可验证 PRF 关系或调整信任模型。
+5. **继续保留的安全工作**：认证发布记录通过何种渠道交给 SP、审计掩码与原承诺绑定、收件凭据、随机性及多 SP 模型、完整安全归约与独立审查。`HiddenFPExpectedRelease` 必须独立可信，不能与证明从同一不可信包中接受。
 
----
-
-## 9. 附录：与三份设计文档的映射
+---## 9. 附录：与三份设计文档的映射
 
 | CLF 模块 | VF_Print §x | algorithm_analysis §x | ORRC §x |
 |----------|-------------|------------------------|---------|

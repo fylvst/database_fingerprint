@@ -1,0 +1,13 @@
+﻿{
+    "generated_at":  "2026-09-10T07:42:45.6426842Z",
+    "dataset":  "D:\\master_bs\\database_fingerprint\\dataset\\Video_Games_5.json\\Video_Games_5.json",
+    "sample_size":  96,
+    "os":  "Microsoft Windows NT 10.0.26200.0",
+    "processor_count":  8,
+    "git_commit":  "d224c2ec7e190931086030e675ef2de0830b1256",
+    "result_files":  [
+                         "ndss_results.csv",
+                         "orrc_results.csv",
+                         "clf_results.csv"
+                     ]
+}

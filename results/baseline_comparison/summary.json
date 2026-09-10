@@ -1,0 +1,19 @@
+{
+  "dataset": "./dataset/Video_Games_5.json/Video_Games_5.json",
+  "dataset_rows": 497577,
+  "sample_rows": 96,
+  "sampling": "reservoir_mt19937_64_seed_0x564944454f47414d",
+  "mapped_attribute": "unixReviewTime",
+  "K": 5,
+  "L": 128,
+  "D": 70,
+  "verified_hidden_fp_proofs": 96,
+  "normal": {"accused_sp": 3, "matches": 128, "votes": 475},
+  "subset_70_percent": {"accused_sp": 3, "matches": 128, "votes": 340},
+  "flip_30_percent": {"accused_sp": 3, "matches": 102, "votes": 475},
+  "fingerprint_opening_verified": true,
+  "entry_signatures_verified": 96,
+  "sampling_seconds": 1.51063,
+  "proof_generation_and_verification_seconds": 32.7148,
+  "total_seconds": 35.776
+}

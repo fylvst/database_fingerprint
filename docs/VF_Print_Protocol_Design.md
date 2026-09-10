@@ -4,6 +4,8 @@
 > - **ORRC**：*Cryptographic Commitments on Anonymizable Data*, IEEE EuroS&P 2025
 > - **Fingerprinting**：*Privacy-Preserving Database Fingerprinting*, Ji et al., NDSS 2023
 >
+> **2026-09-07 修订**：§4–§5 与 `CLF_IMPLEMENTATION_PROGRESS.md` 的 M6/M8 为隐藏证明当前规格；其余流程是研究草稿，旧的证明拼装、复用比例和安全属性结论不作为实现依据。
+>
 > 目标：设计新协议 **CLF（Committed LDP Fingerprinting）**，而非保留两个独立方案。
 
 ---
@@ -189,127 +191,64 @@ CLF.Extract(Y, {c^{i,t}, t_mask^{i,t}}, R̄, {PK_i}) → f̂:
 
 ---
 
-## 4. 核心新 ZKP：ProveHiddenFP
+## 4. 核心新 ZKP：ProveHiddenFP（2026-09-07 修订）
 
-这是整个融合协议中**唯一需要从头设计**的 ZKP，其余全部复用 ORRC。
+本节旧版公开 `b=t_hat[k]` 的 VBE 和从 `pi_orrc` 恢复指纹位的验证伪代码已撤回。**当前规范见 [实现进度文档 M6/M8](CLF_IMPLEMENTATION_PROGRESS.md#milestone-6--隐藏取位关系vbe2026-09-07-修订)**，该文档包含精确关系、输入边界、验收条件及未决安全问题。具体后端、完整方程与编码现见 [HiddenFP v1 构造](CLF_HIDDEN_FP_CONSTRUCTION.md)；2026-09-09 已完成真实群后端及 M7–M10 完整链路，完整 C++ 测试 173/173 通过；认证发布记录、完整安全定理与独立密码学审查尚未完成。
 
-### 4.1 证明语句
+### 4.1 公开输入与秘密见证
 
-```
-给定公开输入: (c, m̂, com_{f_c}, {l_k}_{k=0}^{K-1}, vec_h, vec_y_p, pp)
-
-证明存在见证: (θ̂=(ŝ,t̂), f_c, ρ_c) 使得:
-  (1) com_{f_c} = ρ_c·g + Σ_{l} f_c[l]·h[l]         [Pedersen 有效性]
-  (2) t̂[k] = f_c[l_k]  对每个 k ∈ [0,K)             [一致性选取]
-  (3) VerOpenLDP_conditions(c, m̂, θ̂, vec_h, vec_y_p) [ORRC 方程成立]
+```text
+公开 X = (ctx, pp, pk_O, c, pi_star, sig, com_f, m_hat, indices)
+秘密 W = (x, f, rho, s_hat, b)
 ```
 
-### 4.2 核心子证明：向量位提取（VBE）
+ctx 绑定协议/参数版本、数据集版本、SP、发布批次及条目位置；SP 核对认证发布记录。b、s_hat、指纹及掩码不对外公开。M3 原签名只绑定 c，发布上下文和指纹承诺的认证关联仍需补充。
 
-对每个 k，证明"第 l_k 位 = t̂[k]"而不揭示 f_c 其他位：
+### 4.2 隐藏取位与 ORRC 联合关系
 
-```
-ProveVBE(pp, com_{f_c}, l_k, b = t̂[k], f_c, ρ_c) → π_VBE_k:
-
-    // 计算 "去掉 l_k 位" 后的承诺
-    com_rest := com_{f_c} - b · h[l_k]
-    // com_rest = ρ_c·g + Σ_{l≠l_k} f_c[l]·h[l]
-
-    // OR-Schnorr 证明 b ∈ {0,1}
-    //   分支 0: b=0 → com_rest = com_{f_c}
-    //   分支 1: b=1 → com_rest = com_{f_c} - h[l_k]
-    // 对知识 (ρ_c, {f_c[l]}_{l≠l_k}) 做 Schnorr 线性方程体系
-    // [按 ORRC prove_pi_a 框架构造]
-    return π_VBE_k
+```text
+c.pk = x·G
+com_f = rho·G + Σ_l f[l]·h_fp[l]
+f、b、s_hat 均为指定长度的 bit 串
+对所有 k：b[k] = f[indices[k]]
+alpha1 = Σ_j g_[s_hat[j]][j]  （秘密中间量）
+gamma  = Σ_k h_[b[k]][k]      （秘密中间量）
+且：
+  (A1 = x·alpha1 AND A2 = x·alpha2)
+  OR
+  (A1 ≠ x·alpha1 AND beta = x·gamma)
 ```
 
-**VerVBE 验证方程**：
-```
-com_{f_c} == b·h[l_k] + (ρ_c·g + Σ_{l≠l_k} f_c[l]·h[l])
-```
+A1/A2 为 c.a1/c.a2 的和；alpha2 由公开 m_hat 选择 f_ 后求和；beta 按 m_hat 选择 c.b0/c.b1 后求和，与 ORRC 现有实现一致。公开前置条件包括承诺有效性、签名、参数、输入形状和认证上下文核验。
 
-安全性：ZK 性归约到 Pedersen perfect hiding；soundness 归约到 DL。
+所有关系必须绑定同一个 x、同一个 f 和同一个 b。VBE 作为内部关系，不再提供接收公开 b 的独立验证接口。不得直接公开未盲化的 alpha1/gamma：短位串可能被枚举识别。隐藏位、隐藏分支及不等式的具体证明构造仍需设计。
 
-### 4.3 ProveHiddenFP 总装
+### 4.3 验证接口及保证范围
 
-```
-ProveHiddenFP(pp, c, m̂, θ̂=(ŝ,t̂), com_{f_c}, f_c, ρ_c,
-              {l_k}, π̂_orrc, vec_h, vec_y_p):
-
-    // Part 1: VBE × K（t̂ 与 com_{f_c} 一致性）
-    proofs_VBE := [ProveVBE(pp, com_{f_c}, l_k, t̂[k], f_c, ρ_c)
-                   for k in 0..K]
-
-    // Part 2: γ 一致性（复用 prove_pi_a，换绑定输入）
-    π_gamma := ProveGammaConsistent(pp_orrc, t̂,
-                   γ = Σ_k pp_orrc.h_[t̂[k]][k])
-
-    // Part 3: ŝ 一致性（复用 prove_pi_a，对 a1 已有先例）
-    π_shat := ProveSelectorsConsistent(pp_orrc, ŝ,
-                  α1 = Σ_j pp_orrc.g_[ŝ[j]][j])
-
-    return (π̂_orrc, proofs_VBE, π_gamma, π_shat, vec_h, vec_y_p)
+```text
+proof ← ProveHiddenFP(X, W)
+accept ← VerifyFP(expected_context, X, proof)
 ```
 
-### 4.4 VerifyHiddenFP
+SP 仅持有公开语句及证明。不能恢复 t_hat，也不直接调用需要明文 theta_hat 的原 VerOpenLDP 作为隐藏验证器。具体后端已选为 Pedersen 标量承诺 + 共享响应 Schnorr 线性方程 + 乘法证明（见 v1 构造）；撤回“固定拼装几个现有证明即可”的实现假设。
 
-```
-VerifyHiddenFP(pp, c, m̂, com_{f_c}, {l_k}, π̂_fp) → bool:
-    unpack: (π̂_orrc, proofs_VBE, π_gamma, π_shat, vec_h, vec_y_p) := π̂_fp
-
-    // Step 1: Pedersen 位提取验证（每个 k）
-    for k in 0..K:
-        b_k := π̂_orrc 中 t̂[k] 的声明值
-        if not VerVBE(pp, com_{f_c}, l_k, b_k, proofs_VBE[k]): return false
-
-    // Step 2: γ 正确性（复用 verify_pi_a）
-    γ_claimed := Σ_k h_[b_k][k]
-    if not VerGammaConsistent(pp_orrc, γ_claimed, π_gamma): return false
-
-    // Step 3: ŝ 正确性（复用 verify_pi_a）
-    α1_claimed := Σ_j g_[ŝ[j]][j]
-    if not VerSelectorsConsistent(pp_orrc, α1_claimed, π_shat): return false
-
-    // Step 4: ORRC OpenLDP 主体（完整复用 verify_openldp）
-    A1 := Σ c.a1[j];  A2 := Σ c.a2[k]
-    α2 := Σ f_[m̂[k]][k]
-    β  := sum from c.b0/b1 based on m̂
-    if not verify_openldp(pp_orrc.gen, c.pk,
-                          α1_claimed, A1, α2, A2, γ_claimed, β,
-                          vec_h[0], vec_h[1], vec_h[2],
-                          vec_y_p[0], vec_y_p[1], vec_y_p[2],
-                          π̂_orrc): return false
-    return true
-```
+该关系证明承诺与输出的一致性，不证明 Owner 随机采样、PRF 派生、内部 ID 筛选或多 SP 隐私。PRF 正确求值也不能防止恶意 Owner 筛选密钥。完整 epsilon-LDP、联合指纹隐藏、防栽赃及收件不可抵赖仍是待证明目标。规格修订完成不表示这些安全目标已经实现。
 
 ---
 
-## 5. 可复用 vs. 需重新设计的 ZKP
+## 5. 可复用与待设计部分（修订）
 
-### 5.1 直接复用
+| 部分 | 当前定位 |
+|---|---|
+| ORRC 群运算、Commit/VerCommit、原签名组件 | 保留，确定性种子的安全影响需另论证 |
+| 原 OpenLDP/VerOpenLDP | 可用于 Owner 内部生成和基准；原验证接口接收明文 theta_hat |
+| 指纹 Pedersen 向量承诺 | 保留，需假定生成元离散对数关系未知 |
+| VBE 隐藏取位、ORRC 分支关系及见证一致性 | 在同一联合证明中构造；不能预设直接复用 prove_pi_a |
+| committed SVT、随机性来源、认证发布与审计 | 尚需设计，不包含在当前联合关系中 |
 
-| 子协议 | 用途 | 复用状态 |
-|---|---|---|
-| `prove_pi_a / verify_pi_a` | 位选择证明（承诺阶段） | 完全不变 |
-| `prove_pi_b / verify_pi_b` | (b0, b1) 排列证明 | 完全不变 |
-| `prove_open / verify_open` | AND-DL 证明 | 完全不变 |
-| `prove_openldp / verify_openldp` | OR + inequality-DL（OpenFP 主证明体） | 作为子调用嵌入 |
-| `ORRC.Commit / VerCommit` | 承诺整个 K-bit 属性值 | 完全不变（θ 改为确定性推导） |
-| `Schnorr.Sign / Ver` | 对承诺签名 | 完全不变 |
-| `prove_pi_a` 框架 | ProveGammaConsistent、ProveSelectorsConsistent | 换绑定输入复用 |
-
-### 5.2 需重新设计
-
-| 子协议 | 原因 | 工作量 |
-|---|---|---|
-| **VBE（向量位提取）** | 从 Pedersen 向量承诺中取出单个 bit 的 ZKP | 中等：约 2 个新 Schnorr 方程 |
-| **ProveHiddenFP（总装）** | 组合 VBE + ORRC + Gamma 一致性 | 较轻：主要是组合 |
-| **SVT 的 Committed 版本** | Algorithm 3 密度检查需与 com_f 绑定 | 较重：对 Γ 做承诺+ZKP |
-
-**结论**：新设计工作量约占 20%，核心是 VBE 子协议。
+撤回新设计仅占 20%、约两个方程、固定少量群运算及 500–800 行实现的可靠估计；v1 结构估算在 L=128 下约为每条目 40–47 KB 证明，实际耗时与代码规模仍需测量。后文 §8/§9 的定理、继承关系与创新性属于原研究主张，须按 M8 的安全边界重新论证，不作为已成立结论。
 
 ---
-
 ## 6. 随机变量统一
 
 ### 6.1 统一前后对比

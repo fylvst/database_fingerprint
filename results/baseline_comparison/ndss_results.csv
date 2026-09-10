@@ -1,0 +1,4 @@
+scheme,scenario,N,L,K,epsilon,delta,C,insert_ms,extract_ms,identify_ms,throughput_entries_s,artifact_bytes,modified_rate,mae,rmse,bit_recovery_rate,coverage_rate,tie_rate,accused_sp,identification_success,false_accusation_rate
+ndss,normal,96,128,5,1.09861,15,5,0.7658,0.975,0.0004,125359,0,0.958333,16.0833,18.6229,0.992188,0.992188,0,3,1,0
+ndss,subset_70,69,128,5,1.09861,15,5,0.7658,0.8188,0.0007,125359,0,0.958333,16.0833,18.6229,0.960938,0.953125,0,3,1,0
+ndss,flip_30,96,128,5,1.09861,15,5,0.7658,1.039,0.0006,125359,0,0.958333,16.0833,18.6229,0.789062,0.992188,0.15625,3,1,0

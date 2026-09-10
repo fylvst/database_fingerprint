@@ -1,7 +1,29 @@
 # Artifacts and build outputs
 build/
+cmake-build-*/
+out/
+
+# CMake generated files
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+compile_commands.json
+
+# Compiled binaries and libraries
 *.o
+*.obj
 *.d
+*.exe
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
+*.pdb
+
+# Temporary generated files
+tmp/
 
 # IDE / OS
 .DS_Store

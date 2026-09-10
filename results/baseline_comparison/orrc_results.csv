@@ -1,0 +1,2 @@
+scheme,N,L,K,epsilon,delta,C,setup_ms,commit_ms,ver_commit_ms,openldp_ms,ver_openldp_ms,throughput_entries_s,commit_artifact_bytes,openldp_artifact_bytes,commit_accept_rate,openldp_accept_rate,commit_tamper_reject_rate,openldp_tamper_reject_rate,original_value_preservation_rate,bit_recovery_rate,identification_success
+orrc,96,NA,5,1.09861,15,NA,3.4786,876.808,908.964,186.937,122.946,90.2472,4832,645,1,1,1,1,1,NA,NA
